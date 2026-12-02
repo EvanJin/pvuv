@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = ["crates/pvuv-core", "crates/pvuv-edge", "crates/pvuv-server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# 版本统一在这里锁定，各 crate 用 `xxx.workspace = true` 引用，避免同一依赖在
+# 边缘（wasm）和源站（native）两侧出现不同版本、导致 core 的线上格式漂移。
+[workspace.dependencies]
+pvuv-core = { path = "crates/pvuv-core" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 不开 bitflags 的 serde feature：它在 JSON 里序列化成 "A | B" 字符串，而线上契约要求整数位图。
+bitflags = "2"
+url = "2"
+hmac = "0.13"
+sha2 = "0.11"
+hex = "0.4"
+thiserror = "2"
+
+worker = { version = "0.9", features = ["queue"] }
+
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "fs", "io-util"] }
+axum = "0.8"
+tower-http = { version = "0.7", features = ["trace", "cors"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "migrate", "macros", "chrono", "json"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+clap = { version = "4", features = ["derive", "env"] }
+config = { version = "0.15", default-features = false, features = ["toml"] }
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+base64 = "0.22"
+
+[profile.release]
+# 边缘 wasm 受 Workers 包体积上限约束，release 优先体积；源站同 profile 影响不大。
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

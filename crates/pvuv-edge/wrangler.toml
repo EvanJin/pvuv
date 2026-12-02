@@ -1,0 +1,27 @@
+# pvuv 边缘 Worker。占位 ID 由后续的 setup 脚本创建资源后回填。
+name = "pvuv-edge"
+main = "build/index.js"
+compatibility_date = "2026-11-01"
+
+[build]
+command = "worker-build --release"
+
+# 上报域名与内部域名（api、控制台）分离：暴露域名即使进了拦截列表，后台也不受影响。
+routes = [
+  { pattern = "in.example.com", custom_domain = true }
+]
+
+kv_namespaces = [
+  { binding = "SITE_CONFIG", id = "PLACEHOLDER_KV_SITE_CONFIG_ID" }
+]
+
+# 消费端是源站的 HTTP pull consumer，需单独执行：
+#   wrangler queues consumer http add pvuv-ingest
+[[queues.producers]]
+binding = "INGEST_QUEUE"
+queue = "pvuv-ingest"
+
+# 密钥用 `wrangler secret put IP_HASH_SECRET -c crates/pvuv-edge/wrangler.toml` 设置，不写进仓库。
+
+[observability]
+enabled = true

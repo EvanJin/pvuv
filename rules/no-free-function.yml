@@ -1,0 +1,22 @@
+# 编码规范：不写自由函数，逻辑一律放进 impl（类型的方法/关联函数）。
+# 例外仅限框架强制的入口函数：`main`（含 #[tokio::main]）与 workers-rs 的 #[event(...)] 入口。
+id: no-free-function
+language: rust
+severity: error
+message: 不写自由函数：把逻辑放进相关类型的 impl（例外：main、#[event(...)] 入口）
+rule:
+  kind: function_item
+  not:
+    any:
+      - inside:
+          kind: impl_item
+          stopBy: end
+      - inside:
+          kind: trait_item
+          stopBy: end
+      - has:
+          field: name
+          regex: ^main$
+      - follows:
+          kind: attribute_item
+          regex: ^#\[event\(

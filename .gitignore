@@ -22,3 +22,13 @@ rustc-ice-*.txt
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# pvuv：本地配置含连接串/调优参数，只提交 config.example.toml
+config.toml
+config.local.toml
+.env
+
+# workers-rs / wrangler 构建产物
+crates/pvuv-edge/build/
+.wrangler/
+node_modules/

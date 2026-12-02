@@ -1,0 +1,3 @@
+# ast-grep 门禁：`sg scan` 在 CI 与本地执行，命中即失败。
+ruleDirs:
+  - rules

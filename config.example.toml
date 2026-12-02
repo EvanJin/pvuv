@@ -1,0 +1,22 @@
+# pvuv 源站配置示例。复制为 config.toml（已 gitignore）后按需修改。
+# 任何字段都可用环境变量覆盖：PVUV_<SECTION>__<KEY>，例如 PVUV_POSTGRES__URL。
+# 密钥（数据库密码、Cloudflare 令牌）请只用环境变量注入。
+
+[server]
+listen = "0.0.0.0:8080"
+
+[postgres]
+# 对应 docker-compose.yml 的本地数据库。
+url = "postgres://pvuv:pvuv@localhost:54329/pvuv"
+max_connections = 10
+
+# consume 从真实队列拉取时需要；本地用 `pvuv consume --from-file` 时可省略。
+# [cloudflare]
+# account_id = "..."
+# queue_id = "..."          # wrangler queues info pvuv-ingest
+# api_token 用环境变量 PVUV_CLOUDFLARE__API_TOKEN 提供（需要 Queues 读写权限）
+
+[consume]
+batch_size = 100
+visibility_timeout_ms = 60000
+idle_backoff_ms = 1000

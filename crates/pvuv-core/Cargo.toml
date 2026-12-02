@@ -1,0 +1,15 @@
+[package]
+name = "pvuv-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# 边缘（wasm32）与源站（native）共用：只允许纯计算依赖，禁止 tokio/sqlx/reqwest 等 IO 库。
+# CI 用 `cargo build -p pvuv-core --target wasm32-unknown-unknown` 做机械保证。
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+bitflags.workspace = true
+url.workspace = true
+thiserror.workspace = true

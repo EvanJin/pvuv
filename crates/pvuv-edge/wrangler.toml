@@ -34,3 +34,26 @@ queue = "pvuv-ingest"
 
 [observability]
 enabled = true
+
+# ---- 开发环境（联调用，绑 Cloudflare 上的**开发**资源；这两个 id 不是密钥，可以入库，**不要**改成线上资源的 id）----
+# 本地跑：cd crates/pvuv-edge && bunx wrangler@4 dev --env dev --port 8787（先构建 SDK；IP_HASH_SECRET 写在
+# gitignored 的 `.dev.vars` 里）。
+#
+# ⚠️ 本地 wrangler dev 下只有 KV 是真连远端的，**队列不是**（2026-12-03 实测 wrangler 4.170）：
+#   - KV `remote = true` 生效：本地 backend 建站点时写的就是这份 KV，边缘本地读得到，白名单校验是真的；
+#   - Queues 不支持远程绑定（官方 bindings-per-env 文档）。写了 `remote = true` 也不报错、绑定表照样显示 remote，
+#     但消息实际进了 wrangler 本地模拟的队列：`send` 只耗时几毫秒就返回成功，真实队列 backlog 始终为 0，
+#     backend 的 HTTP pull 拉不到任何东西。所以这里不写 `remote`，免得让人以为它连的是真队列。
+#   要验证「边缘 → 队列 → backend」这一段，只能把这个环境部署成真实 Worker（`wrangler deploy --env dev`），本地做不到。
+[env.dev]
+# 不继承顶层的自定义域名：否则误执行 `wrangler deploy --env dev` 会把线上上报域名改挂到开发 Worker 上
+routes = []
+# 绑定类配置不从顶层继承，必须在环境里重写一遍
+kv_namespaces = [
+  # uvmeter_site_config_dev
+  { binding = "SITE_CONFIG", id = "95ef80bba48d48c18937f4e1f61228b3", remote = true }
+]
+
+[[env.dev.queues.producers]]
+binding = "INGEST_QUEUE"
+queue = "pvuv-ingest-dev"

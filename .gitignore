@@ -44,3 +44,5 @@ frontend/.wrangler/
 frontend/.output/
 .wrangler/
 node_modules/
+# wrangler dev 的本地密钥（IP_HASH_SECRET 等），make dev-edge 首次运行时生成
+.dev.vars*

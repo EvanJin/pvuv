@@ -9,10 +9,10 @@
  */
 export class SiteConfig {
   /**
-   * 产品名（2026-12-02 由 Humanmeter 改为 UV Meter）。界面、title、结构化数据一律引用这里，不要写死字面量。
-   * 显示写法是「UV Meter」；不能带空格的技术标识符（域名、Worker 名、`window.uvmeter`）一律用 `uvmeter`。
+   * 产品名（2026-12-02 由 Humanmeter 改名，2026-12-03 定为 Uvmeter）。界面、title、结构化数据一律引用这里，不要写死字面量。
+   * 显示写法是「Uvmeter」；技术标识符（域名、Worker 名、`window.uvmeter`）一律全小写 `uvmeter`。
    */
-  static readonly NAME = 'UV Meter';
+  static readonly NAME = 'Uvmeter';
   static readonly PUBLIC_ORIGIN = process.env.PVUV_APP_PUBLIC_ORIGIN || 'https://uvmeter.example';
   static readonly INGEST_ORIGIN = process.env.PVUV_APP_INGEST_ORIGIN || 'https://in.example.com';
   static readonly GOOGLE_CLIENT_ID = process.env.PVUV_APP_GOOGLE_CLIENT_ID || '';

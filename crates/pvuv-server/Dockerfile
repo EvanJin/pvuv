@@ -1,4 +1,4 @@
-# UV Meter backend 生产镜像（Railway 按它构建，见仓库根的 railway.json）。
+# Uvmeter backend 生产镜像（Railway 按它构建，见仓库根的 railway.json）。
 #
 # 构建上下文是仓库根（要带上 crates/ 与 migrations/）：
 #   docker build -f crates/pvuv-server/Dockerfile .      （或 make backend-image）

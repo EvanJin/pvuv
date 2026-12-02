@@ -2,7 +2,7 @@
   "name": "@pvuv/sdk",
   "version": "0.1.0",
   "private": true,
-  "description": "UV Meter 采集脚本 f.js：嵌在被统计站点上，上报到边缘 Worker 的 /in",
+  "description": "Uvmeter 采集脚本 f.js：嵌在被统计站点上，上报到边缘 Worker 的 /in",
   "type": "module",
   "scripts": {
     "build": "bun build src/index.ts --outfile dist/f.js --minify --target browser --format iife",

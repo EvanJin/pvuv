@@ -2,7 +2,7 @@
   "name": "@pvuv/frontend",
   "version": "0.1.0",
   "private": true,
-  "description": "UV Meter 控制台 + 公开落地页 — TanStack Start (Vite) + MobX + @pvuv/ioc",
+  "description": "Uvmeter 控制台 + 公开落地页 — TanStack Start (Vite) + MobX + @pvuv/ioc",
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 5393 --host 0.0.0.0 --strictPort",

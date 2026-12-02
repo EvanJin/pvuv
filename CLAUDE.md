@@ -1,4 +1,4 @@
-# UV Meter（仓库 pvuv）
+# Uvmeter（仓库 pvuv）
 
 注重隐私的网站统计 + 无效流量识别 + AdSense 防护。功能参考 [qiayue/pvuv.ai](https://github.com/qiayue/pvuv.ai)，但**公开页不得使用 pvuv.ai 的名字与域名**（那是原作者在运营的真实产品）。
 

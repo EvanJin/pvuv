@@ -1,4 +1,4 @@
-# UV Meter 边缘 Worker：托管采集脚本 /f.js，接收上报 POST /in。占位 ID 由 setup 步骤创建资源后回填（见 DEPLOY.md）。
+# Uvmeter 边缘 Worker：托管采集脚本 /f.js，接收上报 POST /in。占位 ID 由 setup 步骤创建资源后回填（见 DEPLOY.md）。
 #
 # ⚠️ TOML 的顶层键必须写在任何 `[table]` 之前：写在 `[build]` 后面的 routes / kv_namespaces 会被当成 build 的字段，
 # 路由与 KV 绑定静默失效（2026-12-02 改这份文件时发现并修正）。

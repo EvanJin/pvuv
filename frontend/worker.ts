@@ -77,7 +77,7 @@ class CrawlFiles {
 
   static llms(origin: string): string {
     return [
-      '# UV Meter',
+      '# Uvmeter',
       '',
       '> Self-hosted, privacy-friendly web analytics that scores every visit for bots and helps publishers keep invalid traffic away from their AdSense ads.',
       '',

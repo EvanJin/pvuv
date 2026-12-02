@@ -1,4 +1,4 @@
-# 部署 UV Meter
+# 部署 Uvmeter
 
 三样东西分开部署：
 

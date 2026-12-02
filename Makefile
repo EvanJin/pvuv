@@ -125,7 +125,7 @@ release-backend: ## 发版 / 回滚 backend 到 Railway；例 make release-backe
 	@tools/release/tag.sh "$(VERSION)" "$(REF)"
 
 backend-image: ## 本地按 crates/pvuv-server/Dockerfile 构建线上同款镜像（只检查能不能构建，不推送）
-	docker build -f crates/pvuv-server/Dockerfile -t humanmeter-backend:local .
+	docker build -f crates/pvuv-server/Dockerfile -t uvmeter-backend:local .
 
 # 构建期变量从 DEPLOY_ENV_FILE 读（gitignored；模板 docker/.env.deploy.example）。它们由 vite 的 define 编进浏览器 JS，
 # Cloudflare 的 vars 注入不进去，必须在跑构建的这个 shell 里就有值；缺了直接失败，不会带着占位地址发上线。

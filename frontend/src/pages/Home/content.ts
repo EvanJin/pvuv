@@ -1,3 +1,5 @@
+import { SiteConfig } from '@/core/site/config';
+
 /**
  * 首页的文案数据（设计稿 01 Home，产品负责人 2026-12-02 确认）。只放「同一份内容被两处用到」的部分：
  * FAQ 同时画在页面上、写进 FAQPage 结构化数据，必须是同一份，否则搜索引擎看到的问答与页面不一致。
@@ -7,9 +9,8 @@
 export class HomeContent {
   static readonly FAQ: ReadonlyArray<{ question: string; answer: string }> = [
     {
-      question: 'Can Humanmeter guarantee my AdSense account won’t be suspended?',
-      answer:
-        'No. Google makes that decision with its own systems, and publishers stay responsible for their traffic. Humanmeter helps you see invalid traffic early, find where it comes from and keep ads away from it.',
+      question: `Can ${SiteConfig.NAME} guarantee my AdSense account won’t be suspended?`,
+      answer: `No. Google makes that decision with its own systems, and publishers stay responsible for their traffic. ${SiteConfig.NAME} helps you see invalid traffic early, find where it comes from and keep ads away from it.`,
     },
     {
       question: 'Does it change the AdSense code?',

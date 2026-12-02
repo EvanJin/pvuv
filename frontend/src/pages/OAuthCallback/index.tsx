@@ -49,7 +49,7 @@ const OAuthCallback = observer(() => {
   return (
     <main className="bg-dot-grid flex min-h-screen items-center justify-center p-6">
       <Card data-screen-label="02b Signing in" className="flex w-full max-w-[420px] flex-col items-center gap-4 p-8 py-12 text-center">
-        <div aria-hidden="true" className="size-7 animate-[hm-spin_0.8s_linear_infinite] rounded-full border-[3px] border-line border-t-brand" />
+        <div aria-hidden="true" className="size-7 animate-[uv-spin_0.8s_linear_infinite] rounded-full border-[3px] border-line border-t-brand" />
         <h1 className="m-0 font-display text-[22px] font-bold text-ink">Signing you in…</h1>
         <p className="m-0 text-sm text-muted">Checking your Google account. This takes a second or two.</p>
       </Card>

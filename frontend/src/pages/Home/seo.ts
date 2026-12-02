@@ -9,9 +9,8 @@ import { HomeContent } from '@/pages/Home/content';
  * - 结构化数据：SoftwareApplication + FAQPage（FAQ 与页面同一份，`HomeContent.FAQ`）。
  */
 export class HomeSeo {
-  static readonly TITLE = 'AdSense Invalid Traffic Protection — Humanmeter';
-  static readonly DESCRIPTION =
-    'Humanmeter scores every visit for bots, shows where invalid traffic comes from, and can load your AdSense code only for visitors it trusts. Self-hosted, privacy-friendly analytics.';
+  static readonly TITLE = `AdSense Invalid Traffic Protection — ${SiteConfig.NAME}`;
+  static readonly DESCRIPTION = `${SiteConfig.NAME} scores every visit for bots, shows where invalid traffic comes from, and can load your AdSense code only for visitors it trusts. Self-hosted, privacy-friendly analytics.`;
 
   static head() {
     const url = `${SiteConfig.PUBLIC_ORIGIN}/`;

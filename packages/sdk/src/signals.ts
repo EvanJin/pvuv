@@ -28,7 +28,7 @@ export class SignalCollector {
   private interacted = false;
   private honeypot = false;
 
-  /** 挂监听。蜜罐：站长可以在页面里放一个对真人不可见、带 `data-hm-honeypot` 的链接，点了它的就是脚本。 */
+  /** 挂监听。蜜罐：站长可以在页面里放一个对真人不可见、带 `data-uv-honeypot` 的链接，点了它的就是脚本。 */
   start(): void {
     const mark = () => {
       this.interacted = true;
@@ -40,7 +40,7 @@ export class SignalCollector {
       'click',
       (event) => {
         const target = event.target as Element | null;
-        if (target?.closest?.('[data-hm-honeypot]')) {
+        if (target?.closest?.('[data-uv-honeypot]')) {
           this.honeypot = true;
         }
       },

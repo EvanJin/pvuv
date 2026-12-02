@@ -54,9 +54,9 @@ export const TrendChart: React.FC<{ points: DailyPoint[] }> = ({ points }) => {
   const excluded = points.reduce((sum, p) => sum + p.excluded_pageviews, 0);
 
   return (
-    <Card as="section" aria-labelledby="hm-trend" className="flex flex-col gap-3.5 p-5">
+    <Card as="section" aria-labelledby="uv-trend" className="flex flex-col gap-3.5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <CardTitle id="hm-trend">Pageviews per day</CardTitle>
+        <CardTitle id="uv-trend">Pageviews per day</CardTitle>
         <div className="flex flex-wrap gap-4 text-xs text-body">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-[3px] bg-verdict-clean" />

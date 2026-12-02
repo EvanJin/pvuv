@@ -20,7 +20,7 @@ export const TopList: React.FC<{ title: string; headLabel: string; rows: TopList
   footnote,
 }) => {
   const max = rows[0]?.pageviews ?? 0;
-  const id = `hm-top-${title.toLowerCase().replace(/\s+/g, '-')}`;
+  const id = `uv-top-${title.toLowerCase().replace(/\s+/g, '-')}`;
   return (
     <Card as="section" aria-labelledby={id} className="flex min-w-0 flex-col gap-3 p-5">
       <CardTitle id={id}>{title}</CardTitle>

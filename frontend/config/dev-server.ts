@@ -20,7 +20,7 @@ export class DevServer {
 
   static headers(): Plugin {
     return {
-      name: 'humanmeter:dev-headers',
+      name: 'uvmeter:dev-headers',
       apply: 'serve',
       configureServer(server) {
         server.middlewares.use((_req, res, next) => {

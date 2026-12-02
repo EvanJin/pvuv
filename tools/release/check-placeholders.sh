@@ -11,7 +11,7 @@ set -euo pipefail
 status=0
 for file in "$@"; do
   # 只看配置值,跳过注释行(TOML 的 # 注释)
-  hits=$(grep -nE 'example\.(com|org)|humanmeter\.example|PLACEHOLDER_' "$file" | grep -vE '^[0-9]+:\s*#' || true)
+  hits=$(grep -nE 'example\.(com|org)|uvmeter\.example|PLACEHOLDER_' "$file" | grep -vE '^[0-9]+:\s*#' || true)
   if [ -n "$hits" ]; then
     echo "✗ $file 里还有占位值,先换成正式的(见 DEPLOY.md「上线前要换掉的占位」):" >&2
     echo "$hits" | sed 's/^/    /' >&2

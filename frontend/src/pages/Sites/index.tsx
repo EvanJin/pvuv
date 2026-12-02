@@ -5,6 +5,7 @@ import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Tag } from '@/components/Tag';
 import { DateFormat } from '@/core/format/number-format';
+import { SiteConfig } from '@/core/site/config';
 import { useStores } from '@/stores';
 
 /**
@@ -61,7 +62,7 @@ const Sites = observer(() => {
             </p>
             <Button onClick={sites.openCreate}>+ Add a site</Button>
             <Link to="/" hash="how" className="text-[13px]">
-              How Humanmeter works
+              How {SiteConfig.NAME} works
             </Link>
           </Card>
         </div>

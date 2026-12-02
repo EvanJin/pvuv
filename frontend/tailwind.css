@@ -1,5 +1,5 @@
 /*
- * Humanmeter 的令牌：与设计稿 Flow v1 Kit 画板（方向 A · Night console，2026-12-02 产品负责人选定）一一对应。
+ * UV Meter 的令牌：与设计稿 Flow v1 Kit 画板（方向 A · Night console，2026-12-02 产品负责人选定）一一对应。
  * 组件里只用这些令牌生成的类（bg-surface、text-muted、border-line…），不写字面量颜色。新令牌先进 Kit，再进这里。
  *
  * 字体自托管（@fontsource）：不用 Google Fonts —— 一个讲隐私的统计产品，不该把每个访客的 IP 交给第三方字体服务。
@@ -80,22 +80,22 @@
 }
 
 /* 骨架屏扫光 */
-@keyframes hm-shine {
+@keyframes uv-shine {
   0% { background-position: -200px 0; }
   100% { background-position: 200px 0; }
 }
 @utility skeleton {
   background: linear-gradient(90deg, var(--color-line2) 0, var(--color-line) 50%, var(--color-line2) 100%);
   background-size: 400px 100%;
-  animation: hm-shine 1.2s linear infinite;
+  animation: uv-shine 1.2s linear infinite;
   border-radius: 8px;
 }
 
 /* 路由 / 跳转进度条 */
-@keyframes hm-route {
+@keyframes uv-route {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(250%); }
 }
-@keyframes hm-spin {
+@keyframes uv-spin {
   to { transform: rotate(360deg); }
 }

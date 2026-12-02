@@ -60,7 +60,7 @@ const SiteSettings = observer(() => {
         </span>
       </div>
 
-      <Card as="section" aria-labelledby="hm-site" className="p-[22px]">
+      <Card as="section" aria-labelledby="uv-site" className="p-[22px]">
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
@@ -68,7 +68,7 @@ const SiteSettings = observer(() => {
             void siteSettings.save(site, name, domains);
           }}
         >
-          <CardTitle id="hm-site">Site</CardTitle>
+          <CardTitle id="uv-site">Site</CardTitle>
           {error?.kind === 'edge' ? (
             <Notice title="Couldn’t publish the change to the edge">Nothing changed — the old domains still apply. Try again in a moment.</Notice>
           ) : null}
@@ -91,8 +91,8 @@ const SiteSettings = observer(() => {
         </form>
       </Card>
 
-      <Card as="section" aria-labelledby="hm-code" className="flex flex-col gap-3 p-[22px]">
-        <CardTitle id="hm-code">Embed code</CardTitle>
+      <Card as="section" aria-labelledby="uv-code" className="flex flex-col gap-3 p-[22px]">
+        <CardTitle id="uv-code">Embed code</CardTitle>
         <p className="m-0 text-sm leading-relaxed">
           Paste inside <span className="font-mono text-[13px]">&lt;head&gt;</span> on every page you want counted.
         </p>
@@ -103,9 +103,9 @@ const SiteSettings = observer(() => {
         </div>
       </Card>
 
-      <Card as="section" aria-labelledby="hm-danger" className="flex flex-wrap items-center justify-between gap-4 border-red-line p-[22px]">
+      <Card as="section" aria-labelledby="uv-danger" className="flex flex-wrap items-center justify-between gap-4 border-red-line p-[22px]">
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1">
-          <CardTitle id="hm-danger">Delete this site</CardTitle>
+          <CardTitle id="uv-danger">Delete this site</CardTitle>
           <span className="text-[13px] text-muted">Stops collecting visits. This can’t be undone.</span>
         </div>
         <Button kind="danger" onClick={siteSettings.askDelete}>

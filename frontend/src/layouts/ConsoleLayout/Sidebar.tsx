@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate, useParams } from '@tanstack/react-router';
 import { observer } from 'mobx-react';
 import { Logo } from '@/components/Logo';
+import { SiteConfig } from '@/core/site/config';
 import { Cx } from '@/core/ui/cx';
 import { useStores } from '@/stores';
 
@@ -27,7 +28,7 @@ const Sidebar = observer(() => {
 
   return (
     <aside data-screen-label="W0 Sidebar" className="sticky top-0 flex min-h-screen flex-col gap-1.5 px-3.5 py-[18px]">
-      <Link to="/" aria-label="Humanmeter home" className="px-2 pt-1 pb-4 no-underline">
+      <Link to="/" aria-label={`${SiteConfig.NAME} home`} className="px-2 pt-1 pb-4 no-underline">
         <Logo />
       </Link>
       <button

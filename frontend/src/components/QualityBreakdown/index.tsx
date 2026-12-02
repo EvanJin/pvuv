@@ -17,9 +17,9 @@ export const QualityBreakdown: React.FC<{ rows: QualityRow[] }> = ({ rows }) => 
   const label = items.map((item) => `${item.name} ${NumberFormat.percent(item.views, total)}`).join(', ');
 
   return (
-    <Card as="section" aria-labelledby="hm-quality" className="flex flex-col gap-3.5 p-5">
+    <Card as="section" aria-labelledby="uv-quality" className="flex flex-col gap-3.5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <CardTitle id="hm-quality">Traffic quality</CardTitle>
+        <CardTitle id="uv-quality">Traffic quality</CardTitle>
         <span className="text-xs text-muted">All pageviews in the period, by verdict</span>
       </div>
       <div role="img" aria-label={label} className="flex h-4 gap-0.5">

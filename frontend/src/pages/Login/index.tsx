@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Card } from '@/components/Card';
 import { Logo } from '@/components/Logo';
 import { Notice } from '@/components/Notice';
+import { SiteConfig } from '@/core/site/config';
 import { useStores } from '@/stores';
 import type { SignInError } from '@/stores/auth';
 import { GoogleOAuth } from '@/stores/auth/google-oauth';
@@ -13,7 +14,7 @@ class SignInCopy {
   static readonly ERRORS: Record<SignInError, { title: string; body: string }> = {
     notAllowed: {
       title: 'This account can’t sign in here',
-      body: 'This Humanmeter instance only accepts accounts its owner has listed. Ask them to add your email, or sign in with a different Google account.',
+      body: `This ${SiteConfig.NAME} instance only accepts accounts its owner has listed. Ask them to add your email, or sign in with a different Google account.`,
     },
     unverified: {
       title: 'This Google account’s email isn’t verified',
@@ -50,18 +51,18 @@ const Login = observer(() => {
     <div data-screen-label="02 Sign in" className="bg-dot-grid relative flex min-h-screen flex-col">
       {redirecting ? (
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] overflow-hidden bg-brand-bg">
-          <div className="h-[3px] w-2/5 animate-[hm-route_1.1s_ease-in-out_infinite] bg-brand" />
+          <div className="h-[3px] w-2/5 animate-[uv-route_1.1s_ease-in-out_infinite] bg-brand" />
         </div>
       ) : null}
       <div className="px-6 py-5">
-        <Link to="/" aria-label="Humanmeter home" className="no-underline">
+        <Link to="/" aria-label={`${SiteConfig.NAME} home`} className="no-underline">
           <Logo />
         </Link>
       </div>
       <main className="flex flex-auto items-center justify-center p-6">
         <Card className="flex w-full max-w-[420px] flex-col gap-5 p-8">
           <div className="flex flex-col gap-2">
-            <h1 className="m-0 font-display text-2xl font-bold tracking-[-0.01em] text-ink">Sign in to Humanmeter</h1>
+            <h1 className="m-0 font-display text-2xl font-bold tracking-[-0.01em] text-ink">Sign in to {SiteConfig.NAME}</h1>
             <p className="m-0 text-sm leading-relaxed text-muted">Use your Google account. The first sign-in creates your account.</p>
           </div>
           {copy ? <Notice title={copy.title}>{copy.body}</Notice> : null}

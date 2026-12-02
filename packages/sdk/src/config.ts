@@ -30,7 +30,7 @@ export class SdkConfig {
     }
     const siteId = script.dataset.site ?? '';
     if (!SdkConfig.SITE_ID.test(siteId)) {
-      console.warn('[humanmeter] data-site is missing or invalid; tracking is off.');
+      console.warn('[uvmeter] data-site is missing or invalid; tracking is off.');
       return null;
     }
     const origin = script.dataset.api ?? new URL(script.src, location.href).origin;

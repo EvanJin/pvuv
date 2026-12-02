@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ButtonStyle } from '@/components/Button';
 import { Kicker } from '@/components/Card';
 import { Tag } from '@/components/Tag';
+import { SiteConfig } from '@/core/site/config';
 import { VerdictMeta } from '@/core/stats/verdict';
 
 /** 首屏示意卡的数（明确标 SAMPLE DATA，不冒充真实客户数据）。 */
@@ -26,7 +27,7 @@ const Hero = () => (
       </h1>
       <p className="m-0 max-w-[560px] text-[17px] leading-relaxed">
         To protect an AdSense account from invalid traffic, you need to see which visits are bots and keep your ads away from them.
-        Humanmeter scores every pageview from 0 to 100, shows where bad traffic comes from, and can load your ad code only for visitors
+        {SiteConfig.NAME} scores every pageview from 0 to 100, shows where bad traffic comes from, and can load your ad code only for visitors
         it trusts.
       </p>
       <div className="flex flex-wrap gap-3">

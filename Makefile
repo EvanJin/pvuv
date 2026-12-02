@@ -1,0 +1,158 @@
+.DEFAULT_GOAL := help
+.PHONY: help install typecheck lint build \
+        up up-d down rebuild restart logs ps refresh health psql seed \
+        release-backend backend-image deploy-frontend deploy-frontend-check deploy-edge deploy-edge-check \
+        backend frontend db
+
+# ---- 唯一的 dev 方式：compose 全栈（db + backend + frontend 三个服务都在容器里），照 meme ----
+# docker/docker-compose.yml + docker/.env.dev（gitignored；模板 docker/.env.dev.example，变量说明见 compose 里
+# backend 服务的注释）。第一次用：cp docker/.env.dev.example docker/.env.dev，再 make up。
+
+COMPOSE := docker compose -f docker/docker-compose.yml --env-file docker/.env.dev
+# compose 项目名（= docker-compose.yml 的 name:），命名卷前缀
+DEV_PROJECT := pvuv-dev
+# 各服务的 node_modules 命名卷（依赖变更后 `make refresh` 清掉）。
+# ⚠️ 与 docker/docker-compose.yml 的 volumes 声明**必须一一对应**：新增 workspace 包时两边都加一行，
+# 否则 refresh 清不到它的卷，依赖变更后那个包停在旧状态（症状是 `Module not found`，报错却指向使用方的源码）。
+DEV_NODE_MODULES_VOLUMES := frontend_node_modules pkg_ioc_node_modules pkg_http_client_node_modules
+# 本机 backend 端口（容器内外同号）
+BACKEND_PORT ?= 15200
+# 开发库账号/库名，仅供 `make psql` / `make seed` 拼命令用。**必须与 docker-compose.yml 里 db 服务的
+# POSTGRES_USER / POSTGRES_DB 一致**——make 读不到 docker/.env.dev，只能在这里重复一份。
+DB_USER ?= pvuv
+DB_DATABASE ?= pvuv
+# compose 里的服务名。`up` / `up-d` / `rebuild` / `restart` / `logs` 用它把**位置参数**认出来：
+# `make up-d db` 比 `make up-d SERVICE=db` 好敲；可以一次给多个（`make restart backend frontend`）。
+# ⚠️ 与 docker/docker-compose.yml 的 services 一一对应，加服务要同步加在这里。
+DEV_SERVICES := backend frontend db
+SERVICE ?= $(filter $(DEV_SERVICES),$(MAKECMDGOALS))
+
+help: ## 显示可用命令
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
+
+install: ## 安装 JS workspace 依赖（bun）
+	bun install
+
+# 门禁：Rust（clippy -D warnings，边缘按 wasm 目标单独查）+ ast-grep 禁止自由函数 + JS 侧 lint/typecheck。
+lint: ## 全仓 lint 门禁（clippy + ast-grep + 前端/SDK lint）
+	cargo clippy --workspace --exclude pvuv-edge -- -D warnings
+	cargo clippy -p pvuv-edge --target wasm32-unknown-unknown -- -D warnings
+	cargo build -p pvuv-core --target wasm32-unknown-unknown
+	sg scan
+	bun run lint
+
+typecheck: ## JS workspace 类型检查
+	bun run typecheck
+
+build: ## 生产构建：backend 二进制 + 边缘 wasm + SDK + 前端
+	cargo build --release -p pvuv-server
+	bun run --filter @pvuv/sdk build
+	cd crates/pvuv-edge && worker-build --release
+	bun run --filter @pvuv/frontend build
+
+# ---- compose 全栈 dev ----
+# 约定：up/rebuild 前台运行（实时日志），Ctrl-C 停止；彻底清理容器/网络用 down。
+# 依赖链：db(healthy) → backend(started) → frontend(started)。backend 第一次起要编译整个 workspace（几分钟），
+# 编完之前前端打 /api 会连接被拒，等 `make logs backend` 出现 listening 即可。
+# compose 会**顺着 depends_on 把依赖一起拉起来**：`make up-d frontend` 也会起 backend 与 db。
+
+up: ## 前台起 dev（实时日志，Ctrl-C 停止）；例 make up backend（不带服务名则全部）
+	$(COMPOSE) up $(SERVICE)
+
+up-d: ## 后台起 dev；例 make up-d db（不带服务名则全部）
+	$(COMPOSE) up -d $(SERVICE)
+
+down: ## 停止并移除全部容器/网络（不动依赖卷，也不动数据库数据）
+	$(COMPOSE) down
+
+rebuild: ## 重建镜像并前台启动；例 make rebuild frontend（不带服务名则全部）
+	$(COMPOSE) up --build $(SERVICE)
+
+restart: ## 重启服务；例 make restart backend（不带服务名则全部）
+	$(COMPOSE) restart $(SERVICE)
+
+logs: ## 跟随查看 compose 日志；例 make logs backend（不带服务名则全部）
+	$(COMPOSE) logs -f $(SERVICE)
+
+# 服务名当位置参数用时，make 会把它当成另一个目标去构建 —— 这里让它什么都不做。
+# **只声明真实存在的服务**，拼错的名字照常报 `No rule to make target`，不会静默成功。
+$(DEV_SERVICES):
+	@:
+
+ps: ## 查看 compose 容器状态
+	$(COMPOSE) ps
+
+psql: ## 进开发库的 psql
+	$(COMPOSE) exec db psql -U $(DB_USER) -d $(DB_DATABASE)
+
+refresh: ## 依赖变更后刷新 node_modules 命名卷；之后需 make rebuild
+	$(COMPOSE) down
+	-docker volume rm $(addprefix $(DEV_PROJECT)_,$(DEV_NODE_MODULES_VOLUMES))
+
+# 刻意**不提供 db-reset 目标**（照 meme）：重置库就是删 docker/volumes/pg_data，确实要重置时手动执行（会清空整个开发库）：
+#     make down && rm -rf docker/volumes/pg_data && make up
+
+# 看 body 而不是 curl 的退出码：响应契约是 HTTP 恒 200 + body 里的 code；`db` 为 false 说明 backend 活着但连不上库。
+# -sS 而非 -s：backend 没起来时保留连接失败的原因。
+health: ## 探测 backend 健康（看 body 的 db 字段）
+	curl -sS http://localhost:$(BACKEND_PORT)/api/health && echo
+
+# 本地造数据：把 fixtures/queued-events.jsonl 灌进开发库（走与线上同一条消费代码，主键去重，可重复执行）。
+# 演示站点 Ab3xK9pQ 归属到 OWNER 这个邮箱的账号（需先用这个 Google 账号登录过一次控制台）。
+seed: ## 灌入演示数据；例 make seed OWNER=you@example.com
+	@test -n "$(OWNER)" || { echo "用法: make seed OWNER=<已登录过控制台的邮箱>"; exit 1; }
+	$(COMPOSE) exec -T db psql -v ON_ERROR_STOP=1 -U $(DB_USER) -d $(DB_DATABASE) -c \
+		"INSERT INTO sites (site_id, name, allowed_domains, owner_user_id) \
+		 SELECT 'Ab3xK9pQ', 'Demo', '{example.com}', user_id FROM users WHERE email = '$(OWNER)' \
+		 ON CONFLICT (site_id) DO UPDATE SET owner_user_id = EXCLUDED.owner_user_id"
+	$(COMPOSE) exec backend ./target/debug/pvuv consume --from-file fixtures/queued-events.jsonl
+
+# ---- 发布（照 meme：只在 release/* 分支上发版）----
+# 三样东西分开发，一次性准备工作与环境变量清单见 DEPLOY.md：
+#   backend   → Railway（打 tag + 推 deploy/backend，Railway 监听该分支，按 railway.json 构建；数据库是 Supabase）
+#   frontend  → Cloudflare Workers（frontend/wrangler.json：控制台 + 落地页，/api 同源转发到 Railway）
+#   edge      → Cloudflare Workers（crates/pvuv-edge/wrangler.toml：f.js 与 /in，写 Cloudflare Queue）
+#
+# 发版顺序：先 backend，再 edge，最后 frontend。
+#   - 队列消息有版本号，消费端（backend）必须先认识新版本，边缘才能开始写（见 pvuv-core 的 QueuedEvent）；
+#   - 前端调的接口要先在 backend 上线。
+
+# backend → Railway。新版本：make release-backend VERSION=0.1.0；回滚：用旧版本号再跑一次（tag 已存在时只部署）。
+# 推送前列出与线上版本的差异并要求输入 y。deploy/backend 分支只由这个脚本写，别在上面提交。
+# 迁移在 Railway 的 preDeployCommand 里跑（`pvuv migrate`），失败则这次部署不会切流量。
+release-backend: ## 发版 / 回滚 backend 到 Railway；例 make release-backend VERSION=0.1.0 [REF=…]
+	@tools/release/tag.sh "$(VERSION)" "$(REF)"
+
+backend-image: ## 本地按 crates/pvuv-server/Dockerfile 构建线上同款镜像（只检查能不能构建，不推送）
+	docker build -f crates/pvuv-server/Dockerfile -t humanmeter-backend:local .
+
+# 构建期变量从 DEPLOY_ENV_FILE 读（gitignored；模板 docker/.env.deploy.example）。它们由 vite 的 define 编进浏览器 JS，
+# Cloudflare 的 vars 注入不进去，必须在跑构建的这个 shell 里就有值；缺了直接失败，不会带着占位地址发上线。
+DEPLOY_ENV_FILE ?= docker/.env.deploy
+LOAD_DEPLOY_ENV = set -a; if [ -f $(DEPLOY_ENV_FILE) ]; then . ./$(DEPLOY_ENV_FILE); fi; set +a
+
+# 步骤（任何一步失败就停）：release/* 分支 + 工作区干净 + 已推送 → 配置里没有占位 → 构建期变量齐全 → 构建 → wrangler deploy。
+# 每步单独一行（meme 的结论：含 $(MAKE) 的行即使 make -n 也会真的执行，不能和发布写在同一行）。
+deploy-frontend: ## 构建前端并部署到 Cloudflare Workers（控制台 + 落地页；需先 wrangler login；只在 release/* 分支上）
+	@tools/release/check-release-branch.sh frontend
+	@tools/release/check-placeholders.sh frontend/wrangler.json
+	@$(LOAD_DEPLOY_ENV); \
+	  : "$${PVUV_APP_PUBLIC_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_PUBLIC_ORIGIN=https://<正式域名>}"; \
+	  : "$${PVUV_APP_INGEST_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_INGEST_ORIGIN=https://in.<正式域名>}"; \
+	  : "$${PVUV_APP_GOOGLE_CLIENT_ID:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_GOOGLE_CLIENT_ID=<Google OAuth 客户端 ID>}"
+	@$(LOAD_DEPLOY_ENV); bun run --filter @pvuv/frontend deploy
+
+deploy-frontend-check: ## 只检查前端 Worker 配置与打包（wrangler dry-run，不发布、不用登录；先 make build 或 bun run build）
+	bun run --filter @pvuv/frontend deploy:check
+
+# 边缘：先构建 f.js（作为 Worker 的静态资源一起上传），再由 wrangler 调 worker-build 编 wasm 并发布。
+deploy-edge: ## 构建 f.js 与边缘 wasm 并部署到 Cloudflare Workers（需先 wrangler login；只在 release/* 分支上）
+	@tools/release/check-release-branch.sh edge
+	@tools/release/check-placeholders.sh crates/pvuv-edge/wrangler.toml
+	bun run --filter @pvuv/sdk build
+	cd crates/pvuv-edge && bunx wrangler@4 deploy
+
+deploy-edge-check: ## 只检查边缘 Worker 配置与打包（wrangler dry-run，不发布）
+	bun run --filter @pvuv/sdk build
+	cd crates/pvuv-edge && bunx wrangler@4 deploy --dry-run --outdir .wrangler/dry-run

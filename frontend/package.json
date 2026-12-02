@@ -1,0 +1,45 @@
+{
+  "name": "@pvuv/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Humanmeter 控制台 + 公开落地页 — TanStack Start (Vite) + MobX + @pvuv/ioc",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 5393 --host 0.0.0.0 --strictPort",
+    "build": "node scripts/vite-build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint && tsc --noEmit",
+    "deploy": "bun run build && bunx wrangler@4 deploy",
+    "deploy:check": "bunx wrangler@4 deploy --dry-run --outdir .wrangler/dry-run",
+    "preview:worker": "bunx wrangler@4 dev --port 8807 --local"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@pvuv/http-client": "workspace:*",
+    "@pvuv/ioc": "workspace:*",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-start": "1.169.4",
+    "mobx": "^7.0.6",
+    "mobx-react": "^10.0.2",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.15",
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "8.3.5"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

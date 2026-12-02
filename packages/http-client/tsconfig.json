@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    // 含 DOM:本包的消费方是 frontend(浏览器),用到 AbortController / AbortSignal;
+    // 不引 `types: ["bun"]` —— 那会把 Bun 的全局类型带进一个跑在浏览器里的包。
+    "lib": ["ESNext", "DOM"],
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    // ⚠️ **不开 allowImportingTsExtensions**(其它 packages/* 都开了,本包是例外)。
+    // 本包的消费方是 frontend,而 frontend 的 tsconfig 没开这个选项,却会连着
+    // 编译本包源码(workspace 包直接指向 src)。带 `.ts` 扩展名会让 frontend 的
+    // typecheck 报 TS5097 —— 已实测。故本包的相对 import **一律不写扩展名**,
+    // 跟 frontend 的规矩,不跟 packages/* 的。
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

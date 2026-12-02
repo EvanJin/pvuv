@@ -1,0 +1,101 @@
+/*
+ * Humanmeter 的令牌：与设计稿 Flow v1 Kit 画板（方向 A · Night console，2026-12-02 产品负责人选定）一一对应。
+ * 组件里只用这些令牌生成的类（bg-surface、text-muted、border-line…），不写字面量颜色。新令牌先进 Kit，再进这里。
+ *
+ * 字体自托管（@fontsource）：不用 Google Fonts —— 一个讲隐私的统计产品，不该把每个访客的 IP 交给第三方字体服务。
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* 中性色：按用途命名（Kit 01） */
+  --color-ground: #0e1116;
+  --color-surface: #161b22;
+  --color-raised: #2e3440;
+  --color-line: #262c36;
+  --color-line2: #1f242c;
+  --color-field: #3a414d;
+  --color-ink: #f5f6f7;
+  --color-body: #c9cdd3;
+  --color-muted: #9ba3af;
+  /* 浅色浮层（图表提示）上的次要字 */
+  --color-muted-on-ink: #5b6270;
+  /* 代码块底色 */
+  --color-code: #0b0e13;
+
+  /* 唯一主色：只给主操作与链接 */
+  --color-brand: #c6f432;
+  --color-brand-h: #b3e01f;
+  --color-on-brand: #0e1116;
+  --color-brand-bg: #1e2a12;
+
+  /* 语义色：每个配一对浅底 / 深字 */
+  --color-red: #f87171;
+  --color-red-bg: #2a1416;
+  --color-red-line: #5a2a2e;
+  --color-amber: #f5c26b;
+  --color-amber-bg: #2a2110;
+  --color-blue: #93b4ff;
+  --color-blue-bg: #18233a;
+
+  /* 判定色：保留给数据，dataviz 按深色底 #161B22 校验通过（Kit 02），不用于界面 */
+  --color-verdict-clean: #4c8dff;
+  --color-verdict-suspect: #c98a2b;
+  --color-verdict-bot: #e0567c;
+  --color-verdict-crawler: #9277e6;
+
+  /* 圆角阶梯：输入 10 · 按钮 12 · 卡片 16 · 弹窗 22 */
+  --radius-input: 10px;
+  --radius-btn: 12px;
+  --radius-card: 16px;
+  --radius-modal: 22px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ground text-body font-sans antialiased;
+  }
+  a {
+    @apply text-brand;
+  }
+  a:hover {
+    @apply text-brand-h;
+  }
+}
+
+/* 页面底纹：细点阵（Kit 视觉语言的一部分） */
+@utility bg-dot-grid {
+  background-image: radial-gradient(var(--color-line2) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* 骨架屏扫光 */
+@keyframes hm-shine {
+  0% { background-position: -200px 0; }
+  100% { background-position: 200px 0; }
+}
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-line2) 0, var(--color-line) 50%, var(--color-line2) 100%);
+  background-size: 400px 100%;
+  animation: hm-shine 1.2s linear infinite;
+  border-radius: 8px;
+}
+
+/* 路由 / 跳转进度条 */
+@keyframes hm-route {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+@keyframes hm-spin {
+  to { transform: rotate(360deg); }
+}

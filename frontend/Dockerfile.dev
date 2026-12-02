@@ -1,0 +1,25 @@
+# frontend dev 镜像 —— TanStack Start（Vite 8）的 `vite dev`（照 meme 的 frontend/Dockerfile.dev）。
+#
+# 生产构建不在容器里跑（在宿主上 `make deploy-frontend`）。
+FROM oven/bun:1.4.2-alpine
+
+WORKDIR /usr/local
+
+COPY package.json bun.lock* ./
+# **只 COPY frontend 真正依赖的 workspace 包**（源码一起：它们没有构建产物，`exports` 直接指向 src/）。
+# 根 package.json 的 workspaces 是 `packages/*` + `frontend`；这里缺的包（sdk）bun 会按 glob 跳过。
+# 新增 frontend 依赖的 packages/* 时，这里与 docker/docker-compose.yml 的 volumes 都要加一行。
+COPY packages/ioc packages/ioc
+COPY packages/http-client packages/http-client
+COPY frontend/package.json frontend/
+
+RUN bun install --no-frozen-lockfile --filter '@pvuv/frontend'
+
+COPY frontend/ frontend/
+
+WORKDIR /usr/local/frontend
+
+# dev server 端口 5393、监听 0.0.0.0，写在 frontend/package.json 的 dev 脚本里。
+EXPOSE 5393
+
+CMD ["bun", "run", "dev"]

@@ -8,17 +8,25 @@ use tracing_subscriber::EnvFilter;
 
 use crate::cli::{Cli, Command};
 use crate::config::AppConfig;
+use crate::http::health::HealthProbe;
 use crate::http::server::HttpServer;
 use crate::http::state::AppState;
 use crate::infra::cloudflare::api_client::CloudflareApiClient;
+use crate::infra::cloudflare::kv::KvNamespaceClient;
 use crate::infra::cloudflare::queue_pull::QueuePullClient;
+use crate::infra::google::GoogleOAuthClient;
 use crate::infra::postgres::PostgresDatabase;
 use crate::infra::shutdown::ShutdownSignal;
+use crate::modules::auth::repository::{SessionRepository, UserRepository};
+use crate::modules::auth::service::AuthService;
+use crate::modules::auth::session_cookie::SessionCookie;
 use crate::modules::event::consumer::EventConsumer;
 use crate::modules::event::partition::EventPartitionMaintainer;
 use crate::modules::event::repository::PgEventStore;
 use crate::modules::event::source::{CfQueueSource, FileSource};
+use crate::modules::site::edge_publisher::SiteEdgePublisher;
 use crate::modules::site::repository::SiteRepository;
+use crate::modules::site::service::SiteService;
 use crate::modules::stats::repository::StatsRepository;
 use crate::modules::stats::service::StatsService;
 
@@ -62,11 +70,41 @@ impl App {
     }
 
     async fn serve(&self) -> anyhow::Result<()> {
-        let stats = StatsService::new(
-            SiteRepository::new(self.pool.clone()),
-            StatsRepository::new(self.pool.clone()),
+        let state = self.app_state()?;
+        HttpServer::serve(state, &self.config.server.listen).await
+    }
+
+    /// 装配 HTTP 角色用到的全部服务。
+    fn app_state(&self) -> anyhow::Result<AppState> {
+        let auth_config = &self.config.auth;
+        let google = self.config.google.as_ref().map(GoogleOAuthClient::new).transpose()?;
+        let auth = AuthService::new(
+            google,
+            UserRepository::new(self.pool.clone()),
+            SessionRepository::new(self.pool.clone()),
+            auth_config,
         );
-        HttpServer::serve(AppState { stats }, &self.config.server.listen).await
+        let sites = SiteService::new(SiteRepository::new(self.pool.clone()), self.site_edge_publisher()?);
+        let stats = StatsService::new(sites.clone(), StatsRepository::new(self.pool.clone()));
+        Ok(AppState {
+            health: HealthProbe::new(self.pool.clone()),
+            auth,
+            session_cookie: SessionCookie::new(auth_config.cookie_secure, auth_config.session_days),
+            sites,
+            stats,
+        })
+    }
+
+    /// 配了 Cloudflare 账号与 `SITE_CONFIG` 命名空间才同步边缘；否则只写库（本地开发）。
+    fn site_edge_publisher(&self) -> anyhow::Result<SiteEdgePublisher> {
+        let Some(cloudflare) = &self.config.cloudflare else {
+            return Ok(SiteEdgePublisher::new(None));
+        };
+        let Some(namespace_id) = &cloudflare.site_config_kv_id else {
+            return Ok(SiteEdgePublisher::new(None));
+        };
+        let kv = KvNamespaceClient::new(CloudflareApiClient::new(cloudflare)?, namespace_id.clone());
+        Ok(SiteEdgePublisher::new(Some(kv)))
     }
 
     /// 消费角色。启动时先确保分区存在，之后后台定期巡检。
@@ -90,7 +128,11 @@ impl App {
             .cloudflare
             .as_ref()
             .context("consuming from the queue requires [cloudflare] config (or pass --from-file)")?;
-        let client = QueuePullClient::new(CloudflareApiClient::new(cloudflare)?, cloudflare.queue_id.clone());
+        let queue_id = cloudflare
+            .queue_id
+            .clone()
+            .context("consuming from the queue requires cloudflare.queue_id")?;
+        let client = QueuePullClient::new(CloudflareApiClient::new(cloudflare)?, queue_id);
         let consumer = EventConsumer::new(CfQueueSource::new(client, consume.clone()), store, backoff);
         // 直接取消消费 future 是安全的：未 ack 的消息会重投，主键去重保证不重复落库。
         tokio::select! {

@@ -49,36 +49,65 @@ impl CloudflareApiClient {
         })
     }
 
-    /// 以账户为前缀 POST JSON，例如 `path = "queues/{id}/messages/pull"`。
+    /// 以账户为前缀 POST JSON，例如 `path = "queues/{id}/messages/pull"`。要求响应带 `result`。
     pub async fn post_account<B, R>(&self, path: &str, body: &B) -> anyhow::Result<R>
     where
         B: Serialize + ?Sized,
         R: DeserializeOwned,
     {
-        let url = format!("{}/accounts/{}/{}", Self::BASE_URL, self.account_id, path.trim_start_matches('/'));
-        let response = self
+        let request = self.http.post(self.account_url(path)).json(body);
+        self.execute::<R>("POST", path, request)
+            .await?
+            .with_context(|| format!("cloudflare POST {path} returned no result"))
+    }
+
+    /// 以账户为前缀 PUT 纯文本（KV 写值用：值按原样存，不经 JSON 包一层）。
+    pub async fn put_account_text(&self, path: &str, body: String) -> anyhow::Result<()> {
+        let request = self
             .http
-            .post(&url)
+            .put(self.account_url(path))
+            .header(reqwest::header::CONTENT_TYPE, "text/plain")
+            .body(body);
+        self.execute::<serde_json::Value>("PUT", path, request).await?;
+        Ok(())
+    }
+
+    /// 以账户为前缀 DELETE。
+    pub async fn delete_account(&self, path: &str) -> anyhow::Result<()> {
+        let request = self.http.delete(self.account_url(path));
+        self.execute::<serde_json::Value>("DELETE", path, request).await?;
+        Ok(())
+    }
+
+    fn account_url(&self, path: &str) -> String {
+        format!("{}/accounts/{}/{}", Self::BASE_URL, self.account_id, path.trim_start_matches('/'))
+    }
+
+    /// 发送并解析信封；`success = false` 时把 Cloudflare 的错误码与信息拼进错误。`result` 可能为空（如 KV 写入）。
+    async fn execute<R: DeserializeOwned>(
+        &self,
+        method: &str,
+        path: &str,
+        request: reqwest::RequestBuilder,
+    ) -> anyhow::Result<Option<R>> {
+        let response = request
             .bearer_auth(&self.api_token)
-            .json(body)
             .send()
             .await
-            .with_context(|| format!("POST {path}"))?;
+            .with_context(|| format!("{method} {path}"))?;
         let status = response.status();
         let envelope: ApiEnvelope<R> = response
             .json()
             .await
-            .with_context(|| format!("decode response of POST {path} ({status})"))?;
+            .with_context(|| format!("decode response of {method} {path} ({status})"))?;
         if !envelope.success {
             let errors: Vec<String> = envelope
                 .errors
                 .iter()
                 .map(|e| format!("{}: {}", e.code, e.message))
                 .collect();
-            bail!("cloudflare POST {path} failed ({status}): {}", errors.join("; "));
+            bail!("cloudflare {method} {path} failed ({status}): {}", errors.join("; "));
         }
-        envelope
-            .result
-            .with_context(|| format!("cloudflare POST {path} returned no result"))
+        Ok(envelope.result)
     }
 }

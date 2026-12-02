@@ -1,0 +1,24 @@
+/**
+ * 站点级常量与构建期变量的唯一读取处。
+ *
+ * 构建期变量由 `vite.config.ts` 的 `define` 编进 JS；这里给出缺省值，让本地开发不配也能跑：
+ * - `PUBLIC_ORIGIN`：站点正式地址，canonical 与结构化数据用。**正式域名还没定**（设计稿 Design notes › OPEN 1），
+ *   缺省是占位地址；`make deploy-frontend` 要求显式配置，不会带着占位发上线。
+ * - `INGEST_ORIGIN`：嵌入代码里 f.js 的源（边缘 Worker 的域名），缺省同样是占位。
+ * - `GOOGLE_CLIENT_ID`：空串表示没配，登录页直接显示「Google 登录未配置」（设计稿 02e）。
+ */
+export class SiteConfig {
+  static readonly NAME = 'Humanmeter';
+  static readonly PUBLIC_ORIGIN = process.env.PVUV_APP_PUBLIC_ORIGIN || 'https://humanmeter.example';
+  static readonly INGEST_ORIGIN = process.env.PVUV_APP_INGEST_ORIGIN || 'https://in.example.com';
+  static readonly GOOGLE_CLIENT_ID = process.env.PVUV_APP_GOOGLE_CLIENT_ID || '';
+  /** 浏览器地址栏 / 手机状态栏颜色 = 页面底色 ground。 */
+  static readonly THEME_COLOR = '#0e1116';
+}
+
+/** 站点的嵌入代码：一行 script，上报地址由 f.js 取自己的源（设计稿 03g 的决定，SDK 照此实现）。 */
+export class EmbedSnippet {
+  static forSite(siteId: string): string {
+    return `<script defer src="${SiteConfig.INGEST_ORIGIN}/f.js" data-site="${siteId}"></script>`;
+  }
+}

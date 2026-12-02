@@ -27,10 +27,14 @@ worker = { version = "0.9", features = ["queue"] }
 
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "fs", "io-util"] }
 axum = "0.8"
+axum-extra = { version = "0.12", features = ["cookie"] }
+# 与 axum-extra 0.12 内部用的同一大版本：要用它的 CookieBuilder 和重导出的 time::Duration。
+cookie = "0.18"
+rand = "0.10"
 tower-http = { version = "0.7", features = ["trace", "cors"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "migrate", "macros", "chrono", "json"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "form", "rustls"] }
 clap = { version = "4", features = ["derive", "env"] }
 config = { version = "0.15", default-features = false, features = ["toml"] }
 anyhow = "1"
@@ -43,4 +47,6 @@ base64 = "0.22"
 opt-level = "s"
 lto = true
 codegen-units = 1
-strip = true
+# 只剥调试信息：`strip = true` 会连 wasm 的 `target_features` 自定义段一起剥掉，wasm-bindgen 就判断不了
+# 启用了哪些 wasm 特性（worker-build 会报警告）；体积由 worker-build 自带的 wasm-opt 负责。
+strip = "debuginfo"

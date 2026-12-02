@@ -27,8 +27,20 @@ rustc-ice-*.txt
 config.toml
 config.local.toml
 .env
+# docker：本地/部署变量（只提交 *.example）与开发库数据
+docker/.env.*
+!docker/.env.*.example
+docker/volumes/
+# Claude Design 设计稿的本地副本（只读参考，真源在 claude.ai，见 CLAUDE.md「设计稿」）
+.design/
 
 # workers-rs / wrangler 构建产物
 crates/pvuv-edge/build/
+packages/sdk/dist/
+# 前端构建与工具产物（routeTree.gen.ts 入库，照 meme）
+frontend/dist/
+frontend/.tanstack/
+frontend/.wrangler/
+frontend/.output/
 .wrangler/
 node_modules/

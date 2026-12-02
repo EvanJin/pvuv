@@ -3,11 +3,12 @@
 # 密钥（数据库密码、Cloudflare 令牌）请只用环境变量注入。
 
 [server]
-listen = "0.0.0.0:8080"
+listen = "0.0.0.0:15200"
 
 [postgres]
-# 对应 docker-compose.yml 的本地数据库。
-url = "postgres://pvuv:pvuv@localhost:54329/pvuv"
+# 在宿主上直接跑 `cargo run -p pvuv-server` 时用：对应 docker/docker-compose.yml 的 db（宿主端口 5449）。
+# 容器里的 backend 不读这个文件，走 docker/.env.dev 的环境变量。
+url = "postgres://pvuv:pvuv@localhost:5449/pvuv"
 max_connections = 10
 
 # consume 从真实队列拉取时需要；本地用 `pvuv consume --from-file` 时可省略。

@@ -1,12 +1,13 @@
-# pvuv 边缘 Worker。占位 ID 由后续的 setup 脚本创建资源后回填。
+# Humanmeter 边缘 Worker：托管采集脚本 /f.js，接收上报 POST /in。占位 ID 由 setup 步骤创建资源后回填（见 DEPLOY.md）。
+#
+# ⚠️ TOML 的顶层键必须写在任何 `[table]` 之前：写在 `[build]` 后面的 routes / kv_namespaces 会被当成 build 的字段，
+# 路由与 KV 绑定静默失效（2026-12-02 改这份文件时发现并修正）。
 name = "pvuv-edge"
 main = "build/index.js"
 compatibility_date = "2026-11-01"
 
-[build]
-command = "worker-build --release"
-
 # 上报域名与内部域名（api、控制台）分离：暴露域名即使进了拦截列表，后台也不受影响。
+# 域名由 DEPLOY.md 的步骤替换成正式域名。
 routes = [
   { pattern = "in.example.com", custom_domain = true }
 ]
@@ -14,6 +15,14 @@ routes = [
 kv_namespaces = [
   { binding = "SITE_CONFIG", id = "PLACEHOLDER_KV_SITE_CONFIG_ID" }
 ]
+
+[build]
+command = "worker-build --release"
+
+# 采集脚本 f.js（packages/sdk 的构建产物）作为静态资源由同一个 Worker 提供：命中文件直接返回、不进 Rust 代码，
+# 于是嵌入代码里脚本的源 = 上报的源，SDK 用 `<脚本源>/in` 就能找到上报地址。发布前必须先构建 SDK（make deploy-edge 会做）。
+[assets]
+directory = "../../packages/sdk/dist"
 
 # 消费端是源站的 HTTP pull consumer，需单独执行：
 #   wrangler queues consumer http add pvuv-ingest

@@ -1,0 +1,14 @@
+{
+  "name": "pvuv",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "workspaces": [
+    "packages/*",
+    "frontend"
+  ],
+  "scripts": {
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "bun run --filter '@pvuv/frontend' lint && bun run --filter './packages/*' typecheck"
+  }
+}

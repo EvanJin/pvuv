@@ -156,7 +156,7 @@ deploy-frontend: ## 构建前端并部署到 Cloudflare Workers（控制台 + �
 	@tools/release/check-release-branch.sh frontend
 	@tools/release/check-placeholders.sh frontend/wrangler.json
 	@$(LOAD_DEPLOY_ENV); \
-	  : "$${UVMETER_APP_PUBLIC_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_PUBLIC_ORIGIN=https://<正式域名>}"; \
+	  : "$${UVMETER_APP_PUBLIC_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_PUBLIC_ORIGIN=https://uvmeter.ai}"; \
 	  : "$${UVMETER_APP_INGEST_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_INGEST_ORIGIN=https://in.uvmeter.ai}"; \
 	  : "$${UVMETER_APP_GOOGLE_CLIENT_ID:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_GOOGLE_CLIENT_ID=<Google OAuth 客户端 ID>}"
 	@$(LOAD_DEPLOY_ENV); bun run --filter @uvmeter/frontend deploy

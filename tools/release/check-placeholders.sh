@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # 发布前检查部署配置里没有占位值(`make deploy-frontend` / `make deploy-edge` 先跑它)。
 #
-# 正式域名还没定(设计稿 Design notes › OPEN 1),仓库里的 wrangler 配置先用 example 占位;KV 的 id 也是 PLACEHOLDER_*。
-# 带着占位发出去会把 Worker 挂到不存在的域名、或绑到不存在的 KV 上 —— wrangler 有时报错,有时只是静默地没生效。
+# 域名定下来之前(2026-12-03 定为 uvmeter.ai / api.uvmeter.ai / in.uvmeter.ai),wrangler 配置用 example 占位、KV 的 id 用 PLACEHOLDER_*;
+# 现在都已换成正式值,这道检查留着防新加的配置项(或新环境)带着占位发出去。带着占位发出去会把 Worker 挂到不存在的域名、或绑到不存在的 KV 上 —— wrangler 有时报错,有时只是静默地没生效。
 # 这里在任何上传之前拦下,并列出是哪一行。
 #
 # 用法: tools/release/check-placeholders.sh <文件>...

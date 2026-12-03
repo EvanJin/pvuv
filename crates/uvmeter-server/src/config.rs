@@ -43,7 +43,7 @@ pub struct PostgresConfig {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default)]
 pub struct AuthConfig {
-    /// 控制台地址，例如 `https://uvmeter.example.com`。OAuth 回调地址必须以它开头，防止把授权码换给别的站点。
+    /// 控制台地址，线上是 `https://uvmeter.ai`。OAuth 回调地址必须以它开头，防止把授权码换给别的站点。
     pub app_base_url: String,
     /// 会话 cookie 是否带 `Secure`。线上 https 必须为 true；本地 http 开发设 false，否则浏览器不存。
     pub cookie_secure: bool,

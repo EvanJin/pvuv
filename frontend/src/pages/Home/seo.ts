@@ -5,7 +5,7 @@ import { HomeContent } from '@/pages/Home/content';
  * 首页的 `<head>`：SEO 决定见 `docs/seo/2026-12-02-serp.md` 与设计稿 01 Home 的文件头（产品负责人选「AdSense 无效流量防护」作主词）。
  *
  * - title / description / 唯一的 H1 都围绕主词；次词（self-hosted web analytics with bot detection）只进功能区与 FAQ；
- * - canonical 与结构化数据用绝对地址（`SiteConfig.PUBLIC_ORIGIN`，正式域名待定前是占位，发布命令要求显式配置）；
+ * - canonical 与结构化数据用绝对地址（`SiteConfig.PUBLIC_ORIGIN`，即 `https://uvmeter.ai`）；
  * - 结构化数据：SoftwareApplication + FAQPage（FAQ 与页面同一份，`HomeContent.FAQ`）。
  */
 export class HomeSeo {

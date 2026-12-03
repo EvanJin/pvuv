@@ -11,7 +11,7 @@
 
 ```
 浏览器 ──insight.js / POST /in──▶ edge Worker（in.uvmeter.ai）──▶ Cloudflare Queue ──(HTTP pull)──▶ backend（Railway）──▶ Supabase
-   └──控制台 / 落地页──▶ frontend Worker（<域名>）──/api/*──▶ backend（api.<域名>）
+   └──控制台 / 落地页──▶ frontend Worker（uvmeter.ai）──/api/*──▶ backend（api.uvmeter.ai）
                                                      backend ──写站点配置──▶ 边缘 KV（SITE_CONFIG）◀── edge 读
 ```
 
@@ -34,8 +34,8 @@
 
 Google Cloud Console › APIs & Services › Credentials › Create credentials › OAuth client ID（Web application）：
 
-- Authorized JavaScript origins：`https://<域名>`（本地开发再加 `http://localhost:5393`）
-- Authorized redirect URIs：`https://<域名>/oauth/callback`（本地开发再加 `http://localhost:5393/oauth/callback`）
+- Authorized JavaScript origins：`https://uvmeter.ai`（本地开发再加 `http://localhost:5393`）
+- Authorized redirect URIs：`https://uvmeter.ai/oauth/callback`（本地开发再加 `http://localhost:5393/oauth/callback`）
 
 记下 Client ID 与 Client secret。回调地址必须**逐字一致**：backend 会用 `UVMETER_AUTH__APP_BASE_URL + /oauth/callback` 比对。
 
@@ -70,14 +70,14 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
 2. 服务 Settings：
    - **Source › Branch：`deploy/backend`**（只有 `make release-backend` 会写这个分支，推到别的分支不会部署）；
    - 构建与启动由仓库根的 `railway.json` 决定：按 `crates/uvmeter-server/Dockerfile` 构建，部署前跑 `uvmeter migrate`，启动 `uvmeter all`，健康检查 `/api/health`；
-   - Networking › Custom Domain：`api.<域名>`（按 Railway 给的 CNAME 在 Cloudflare 加 DNS 记录）；
+   - Networking › Custom Domain：`api.uvmeter.ai`（按 Railway 给的 CNAME 在 Cloudflare 加 DNS 记录；开代理时 SSL/TLS 模式用 Full）；
    - 副本数 1 即可（消费端可以多副本并行拉取，分区维护是幂等的）。
 3. Variables（层级用 `__`，前缀 `UVMETER_`）：
 
 | 变量 | 值 | 说明 |
 |---|---|---|
 | `UVMETER_POSTGRES__URL` | Supabase session pooler 连接串 | 见上 |
-| `UVMETER_AUTH__APP_BASE_URL` | `https://<域名>` | 控制台地址，校验 OAuth 回调用 |
+| `UVMETER_AUTH__APP_BASE_URL` | `https://uvmeter.ai` | 控制台地址，校验 OAuth 回调用 |
 | `UVMETER_GOOGLE__CLIENT_ID` | Google Client ID | |
 | `UVMETER_GOOGLE__CLIENT_SECRET` | Google Client secret | 密钥 |
 | `UVMETER_CLOUDFLARE__ACCOUNT_ID` | Cloudflare Account ID | |
@@ -88,18 +88,21 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
 
 `PORT` 由 Railway 注入，backend 自动读取；`UVMETER_AUTH__COOKIE_SECURE` 缺省就是 `true`，线上不要改。
 
-### 5. 上线前要换掉的占位
+### 5. 域名与部署配置
 
-上报域名已定为 `in.uvmeter.ai`（2026-12-03，已写进仓库，`uvmeter.ai` 须托管在同一 Cloudflare 账号下）；站点正式域名还没定（设计稿 Design notes › OPEN 1），仓库里先用占位值。`make deploy-*` 发布前会跑 `tools/release/check-placeholders.sh`，有占位就拒绝发布。要改的地方：
+域名已全部定下（2026-12-03）：主站 `uvmeter.ai` · API `api.uvmeter.ai` · 上报 `in.uvmeter.ai`，都托管在同一个 Cloudflare 账号下。
+仓库里的部署配置已经填好正式值；`make deploy-*` 发布前仍会跑 `tools/release/check-placeholders.sh`，防止新加的配置项带着占位发出去。
 
-| 文件 | 字段 | 改成 |
+| 文件 | 字段 | 值 |
 |---|---|---|
-| `frontend/wrangler.json` | `routes[0].pattern` | `<域名>` |
-| `frontend/wrangler.json` | `vars.ORIGIN_HOST` | `api.<域名>`（Railway 的自定义域名） |
-| `frontend/wrangler.json` | `vars.CANONICAL_HOST` | `<域名>` |
-| `crates/uvmeter-edge/wrangler.toml` | `routes` | 已填 `in.uvmeter.ai` |
-| `crates/uvmeter-edge/wrangler.toml` | `kv_namespaces[0].id` | 已填 `5e0457eea5ec4c61a3c1e1ed84d786df` |
-| `docker/.env.deploy`（从 `.env.deploy.example` 复制，不入库） | 三个 `UVMETER_APP_*` | 正式地址与 Google Client ID |
+| `frontend/wrangler.json` | `routes[0].pattern` | `uvmeter.ai`（Worker 自定义域名，部署时 Cloudflare 自动建 DNS 记录） |
+| `frontend/wrangler.json` | `vars.ORIGIN_HOST` | `api.uvmeter.ai`（Railway 的自定义域名） |
+| `frontend/wrangler.json` | `vars.CANONICAL_HOST` | `uvmeter.ai` |
+| `crates/uvmeter-edge/wrangler.toml` | `routes` | `in.uvmeter.ai` |
+| `crates/uvmeter-edge/wrangler.toml` | `kv_namespaces[0].id` | `5e0457eea5ec4c61a3c1e1ed84d786df` |
+| `docker/.env.deploy`（从 `.env.deploy.example` 复制，不入库） | 三个 `UVMETER_APP_*` | 模板已填好地址，只需补 Google Client ID |
+
+`uvmeter.ai` 根域上如果已有 A / AAAA / CNAME 记录，Worker 自定义域名会建不上，先删掉。
 
 ---
 
@@ -130,9 +133,10 @@ make deploy-frontend                 # 3. 前端：构建（读 docker/.env.depl
 ### 发布后自查
 
 ```bash
-curl -sS https://api.<域名>/api/health            # {"code":0,"data":{"status":"ok","db":true},...}
-curl -sS https://in.uvmeter.ai/insight.js | head -c 80        # 采集脚本可下载
-curl -sS https://<域名>/robots.txt                  # 由前端 Worker 现拼，带 Sitemap
+curl -sS https://api.uvmeter.ai/api/health                # {"code":0,"data":{"status":"ok","db":true},...}
+curl -sS https://in.uvmeter.ai/insight.js | head -c 80     # 采集脚本可下载
+curl -sS https://uvmeter.ai/robots.txt                     # 由前端 Worker 现拼，带 Sitemap
+curl -sS https://uvmeter.ai/api/health                     # 前端 Worker 同源转发到 backend
 ```
 
 然后在控制台用 Google 登录 → 新建站点（成功即说明 KV 写入正常，失败会提示「Couldn't publish the site to the edge」）→

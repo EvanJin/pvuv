@@ -3,7 +3,7 @@
   "name": "uvmeter-frontend",
   "main": "worker.ts",
   "compatibility_date": "2026-11-01",
-  "routes": [{ "pattern": "uvmeter.example", "custom_domain": true }],
+  "routes": [{ "pattern": "uvmeter.ai", "custom_domain": true }],
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",
@@ -12,8 +12,8 @@
     "run_worker_first": true
   },
   "vars": {
-    "ORIGIN_HOST": "api.uvmeter.example",
-    "CANONICAL_HOST": "uvmeter.example"
+    "ORIGIN_HOST": "api.uvmeter.ai",
+    "CANONICAL_HOST": "uvmeter.ai"
   },
   "observability": { "enabled": true }
 }

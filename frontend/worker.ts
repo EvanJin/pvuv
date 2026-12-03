@@ -4,7 +4,7 @@
  * 顺序：
  * 1. `/api/*` → 原样转发到 backend（`ORIGIN_HOST`，Railway 上的服务）：方法、body、头、cookie 都不动，
  *    不注入 Authorization，也不改写 Set-Cookie —— 会话 cookie 因此种在本站这个源上（同源是登录态能用的前提）；
- * 2. `/robots.txt`、`/sitemap.xml`、`/llms.txt` → 按请求的源现拼（正式域名还没定，不写死在文件里）；
+ * 2. `/robots.txt`、`/sitemap.xml`、`/llms.txt` → 按请求的源现拼（不写死域名：正式站 uvmeter.ai 与 workers.dev 预览各自给出指向自己的地址）；
  * 3. 静态资源（含预渲染的首页 `/`）→ 直接给；
  * 4. 其余 → SPA 外壳 `_shell.html`：控制台路径回 200，认不出的路径回 404（浏览器里渲染 NotFound）。
  *

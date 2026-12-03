@@ -3506,7 +3506,7 @@ dependencies = [
 
 [[package]]
 name = "uvmeter-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bitflags",
  "serde",
@@ -3517,7 +3517,7 @@ dependencies = [
 
 [[package]]
 name = "uvmeter-edge"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "hmac",
@@ -3530,7 +3530,7 @@ dependencies = [
 
 [[package]]
 name = "uvmeter-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",

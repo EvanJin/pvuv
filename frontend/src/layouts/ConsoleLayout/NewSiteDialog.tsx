@@ -47,7 +47,9 @@ const NewSiteDialog = observer(() => {
         </div>
         <CodeSnippet code={EmbedSnippet.forSite(created.site_id)} />
         <div className="flex justify-end">
-          <Button onClick={openDashboard}>Open dashboard →</Button>
+          <Button size="cta" onClick={openDashboard}>
+            Open dashboard →
+          </Button>
         </div>
       </Dialog>
     );

@@ -12,6 +12,9 @@ export function getRouter() {
     routeTree,
     context: { stores },
     scrollRestoration: true,
+    // 切页回顶、返回时恢复位置都要瞬间完成：tailwind.css 给 html 开了平滑滚动（只为页内锚点），
+    // 默认的 'auto' 会跟随它，切页就会先显示新页面再慢慢滚上去
+    scrollRestorationBehavior: 'instant',
     defaultPreload: 'intent',
   });
 }

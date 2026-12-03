@@ -3,7 +3,7 @@ import { Cx } from '@/core/ui/cx';
 
 /** 按钮语义（对应设计稿 Kit 04 的 Btn）。 */
 export type ButtonKind = 'primary' | 'ghost' | 'ink' | 'danger';
-export type ButtonSize = 'm' | 'l';
+export type ButtonSize = 'm' | 'cta' | 'l';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   kind?: ButtonKind;
@@ -20,6 +20,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
  * - `ink`：确认不可逆操作（删除确认框里），刻意不用主色；
  * - `danger`：打开危险操作的入口（「Delete site…」）。
  * 最小高度 44px（触控目标）。
+ *
+ * 尺寸对应设计稿里的三档内边距：
+ * - `m`：Kit 原子默认（`10px 16px`，最小高 44），绝大多数按钮；
+ * - `cta`：卡片里的主召唤（`12px 18px`，行高 1.5 → 高 45，宽比 `m` 多 4px），
+ *   用于 Sites 空状态的「+ Add a site」与新建成功后的「Open dashboard →」（设计稿 03b / 03g）；
+ * - `l`：落地页大按钮（`14px 20px`，最小高 48）。
  */
 export class ButtonStyle {
   static readonly KIND: Record<ButtonKind, string> = {
@@ -30,6 +36,7 @@ export class ButtonStyle {
   };
   static readonly SIZE: Record<ButtonSize, string> = {
     m: 'min-h-11 px-4 text-sm',
+    cta: 'min-h-11 px-[18px] py-3 text-sm leading-normal',
     l: 'min-h-12 px-5 text-[15px]',
   };
 

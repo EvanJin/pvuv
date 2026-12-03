@@ -59,8 +59,13 @@
 }
 
 @layer base {
+  /*
+   * 页内锚点（落地页导航 #how / #detection …）平滑滚动；系统开了「减少动态效果」的访客不放动画（motion-safe）。
+   * 这条是全局的：路由切页时的回顶 / 滚动恢复必须保持瞬间，靠 router.tsx 的 scrollRestorationBehavior: 'instant' 压住。
+   */
   html {
     color-scheme: dark;
+    @apply motion-safe:scroll-smooth;
   }
   body {
     @apply bg-ground text-body font-sans antialiased;

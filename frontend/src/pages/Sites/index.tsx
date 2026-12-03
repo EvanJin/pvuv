@@ -47,7 +47,9 @@ const Sites = observer(() => {
             <p className="m-0 text-sm leading-relaxed text-muted">
               Tell us which domains to accept visits from. You’ll get one line of code to paste into your pages.
             </p>
-            <Button onClick={sites.openCreate}>+ Add a site</Button>
+            <Button size="cta" onClick={sites.openCreate}>
+              + Add a site
+            </Button>
             <Link to="/" hash="how" className="text-[13px]">
               How {SiteConfig.NAME} works
             </Link>

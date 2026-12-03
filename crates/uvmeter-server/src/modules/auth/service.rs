@@ -1,9 +1,9 @@
 use chrono::{Duration, Utc};
 use tracing::warn;
+use uvmeter_infra::google::GoogleOAuthClient;
 
 use crate::config::AuthConfig;
 use crate::http::error::ApiError;
-use crate::infra::google::GoogleOAuthClient;
 use crate::modules::auth::domain::{GoogleLoginRequest, User};
 use crate::modules::auth::error::AuthError;
 use crate::modules::auth::session_repository::SessionRepository;

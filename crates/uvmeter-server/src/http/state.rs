@@ -1,6 +1,9 @@
 use crate::http::health::HealthProbe;
 use crate::modules::auth::service::AuthService;
 use crate::modules::auth::session_cookie::SessionCookie;
+use crate::modules::billing::checkout_service::CheckoutService;
+use crate::modules::billing::payment_event_service::PaymentEventService;
+use crate::modules::billing::subscription_service::SubscriptionService;
 use crate::modules::site::service::SiteService;
 use crate::modules::stats::service::StatsService;
 
@@ -12,4 +15,8 @@ pub struct AppState {
     pub session_cookie: SessionCookie,
     pub sites: SiteService,
     pub stats: StatsService,
+    /// 计费：结账、我的订阅、Waffo 回调。
+    pub checkout: CheckoutService,
+    pub subscription: SubscriptionService,
+    pub payment_events: PaymentEventService,
 }

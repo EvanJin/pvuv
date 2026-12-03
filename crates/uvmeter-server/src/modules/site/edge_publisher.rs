@@ -1,7 +1,7 @@
 use uvmeter_core::wire::site_config::SiteConfig;
 use tracing::debug;
+use uvmeter_infra::cloudflare::kv::KvNamespaceClient;
 
-use crate::infra::cloudflare::kv::KvNamespaceClient;
 use crate::modules::site::domain::Site;
 
 /// 把站点配置发布到边缘 KV（`SITE_CONFIG`），边缘 `/in` 据此校验来源域名。

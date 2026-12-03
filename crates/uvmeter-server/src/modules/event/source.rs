@@ -5,9 +5,9 @@ use uvmeter_core::wire::queued_event::QueuedEvent;
 use tokio::fs::File;
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tracing::warn;
+use uvmeter_infra::cloudflare::queue_pull::QueuePullClient;
 
 use crate::config::ConsumeConfig;
-use crate::infra::cloudflare::queue_pull::QueuePullClient;
 
 /// 从事件源取到的一条已解码事件。
 #[derive(Debug, Clone)]

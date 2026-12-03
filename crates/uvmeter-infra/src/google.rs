@@ -5,7 +5,12 @@ use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use serde::Deserialize;
 
-use crate::config::GoogleConfig;
+/// Google OAuth 客户端凭据（源站经 `UVMETER_GOOGLE__CLIENT_ID` / `__CLIENT_SECRET` 注入）。
+#[derive(Debug, Clone, Deserialize)]
+pub struct GoogleConfig {
+    pub client_id: String,
+    pub client_secret: String,
+}
 
 /// Google OAuth 2.0 授权码换取身份（只认 Google 协议，不认业务）。
 #[derive(Debug, Clone)]

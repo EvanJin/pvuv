@@ -5,11 +5,10 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 
-use crate::config::CloudflareConfig;
-
 /// Cloudflare REST API 的公共封装：鉴权、超时、`{success, errors, result}` 信封解析。
 ///
 /// 只认 Cloudflare 协议，不认业务；队列拉取、KV 写回等各自的客户端都建立在它之上。
+/// 构造只收账号与令牌：源站的 `CloudflareConfig` 里还有队列、KV 命名空间这类按用途区分的 id，那是业务侧的配置。
 #[derive(Debug, Clone)]
 pub struct CloudflareApiClient {
     http: reqwest::Client,
@@ -37,15 +36,16 @@ impl CloudflareApiClient {
     /// 单请求超时。队列 pull 正常在百毫秒级返回，30 秒足以覆盖网络抖动。
     const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 
-    pub fn new(config: &CloudflareConfig) -> anyhow::Result<Self> {
+    /// `api_token` 需要 Queues 读写与 Workers KV 写权限。
+    pub fn new(account_id: &str, api_token: &str) -> anyhow::Result<Self> {
         let http = reqwest::Client::builder()
             .timeout(Self::REQUEST_TIMEOUT)
             .build()
             .context("build cloudflare http client")?;
         Ok(Self {
             http,
-            account_id: config.account_id.clone(),
-            api_token: config.api_token.clone(),
+            account_id: account_id.to_owned(),
+            api_token: api_token.to_owned(),
         })
     }
 

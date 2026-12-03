@@ -93,9 +93,39 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
 | `UVMETER_CLOUDFLARE__API_TOKEN` | 上面建的 Token | 密钥 |
 | `UVMETER_CLOUDFLARE__QUEUE_ID` | `38f7ae94dc134c41bfaa0b6efa962cf3`（uvmeter-ingest，2026-12-03 改名重建） | 不是队列名 |
 | `UVMETER_CLOUDFLARE__SITE_CONFIG_KV_ID` | `5e0457eea5ec4c61a3c1e1ed84d786df`（uvmeter_site_config） | 须与边缘 wrangler.toml 的 KV id 一致 |
+| `UVMETER_WAFFO__MERCHANT_ID` | Waffo 商户 id | 见下「Waffo Pancake」；四个都不配 = 不收款，计费接口回「支付暂不可用」 |
+| `UVMETER_WAFFO__STORE_ID` | Waffo 店铺 id | |
+| `UVMETER_WAFFO__PRIVATE_KEY` | 商户 API Key 的 RSA 私钥 | 密钥；多行 PEM、`\n` 转义的单行 PEM、裸 Base64 都认 |
+| `UVMETER_WAFFO__ENVIRONMENT` | `prod`（试运行用 `test`） | 缺省 `test`；回调只认这个环境的签名 |
 | `RUST_LOG` | `info,sqlx=warn,sea_orm=warn,sea_orm_migration=info` | 可选 |
 
 `PORT` 由 Railway 注入，backend 自动读取；`UVMETER_AUTH__COOKIE_SECURE` 缺省就是 `true`，线上不要改。
+
+### 4b. Waffo Pancake（订阅收款，2026-12-04 接入）
+
+规则照 meme（升级立即生效并按天抵扣、降级与取消在当期结束生效；扣款失败由 Waffo 重试，重试结束仍失败回免费档）。套餐与价格写在
+`crates/uvmeter-server/src/modules/billing/catalog.rs`（与前端 `plan-catalog.ts` 同一组数字），Waffo 上的商品由命令同步，不在面板上手建。
+
+1. Waffo 面板：建商户与店铺，记下 Merchant ID、Store ID；测试、正式两个环境各生成一把 API Key（RSA 私钥）。
+2. **测试环境**（本机连正式库之前，先在本地库试）：配好 `UVMETER_WAFFO__*`（`ENVIRONMENT=test`）与要写的库的 `UVMETER_POSTGRES__URL`，
+   ```bash
+   uvmeter waffo-catalog                                   # 只读：列出要建 / 要改的商品、分组、回调
+   uvmeter waffo-catalog --apply \
+     --webhook-url https://api.uvmeter.ai/api/billing/webhooks/waffo   # 建商品与分组、登记测试环境回调、写 t_prices
+   ```
+   重跑安全：按商品 metadata 里的 `price_code` 认商品，缺的才建；名称、描述或价格变了的改（Waffo 生成新版本，已有订阅留在原版本），
+   改过的读回核对、都对上才写 `t_prices`。
+3. **发布到正式环境**：仍用测试密钥，`uvmeter waffo-catalog --publish` 先看清单，`--publish --yes` 才真的发（**不能撤回**；
+   商品与分组复制到正式环境，商品 id 不变；只发正式环境还没有的，少一个商品或分组整批不发，发完读回核对）。
+   再换**正式密钥**（`ENVIRONMENT=prod`）、`UVMETER_POSTGRES__URL` 指向 Supabase，跑一次
+   `uvmeter waffo-catalog --apply --webhook-url https://api.uvmeter.ai/api/billing/webhooks/waffo`：登记正式环境的回调，并把商品 id 写进正式库的 `t_prices`
+   （没有这一行的价格不能结账）。正式密钥下命令**不建商品、不动分组**，正式环境少商品就直接停。
+   发布之后两个环境各改各的：以后改价要测试、正式各跑一次 `--apply`。
+4. Railway 配上表的四个 `UVMETER_WAFFO__*` 并重新部署。私钥格式不对时 backend **启动即失败**（不会带着坏密钥跑到第一个用户点订阅才发现）。
+
+这几步都会写 Waffo 或正式库，**由用户执行**。回调地址只接 Waffo 的签名请求：验签（只认当前环境的公钥，写死在 `uvmeter-infra` 里）→
+核对店铺与环境 → 按 `{eventType}:{eventId}` 去重登记进 `t_payment_events` → 处理；处理失败回 500 让 Waffo 重投。没配 Waffo 时回 503。
+排查付款问题先看 `t_payment_events`（`processed_at` 为空 = 还没处理成，`error` 里有原因；需要人工核对的也记在 `error`）。
 
 ### 5. 域名与部署配置
 

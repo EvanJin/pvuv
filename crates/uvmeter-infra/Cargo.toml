@@ -1,0 +1,24 @@
+[package]
+name = "uvmeter-infra"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# 源站用的基础设施客户端（2026-12-04 用户：「waffo、cloudflare、google、snowflake 这些和业务不太相关的基建，统一在一个类似 packages 的包中维护」）。
+# 只跟外部系统 / 宿主打交道、不认识任何业务字段：本包**不依赖** uvmeter-server（编译器保证业务代码进不来），
+# 也不依赖 SeaORM（库表、迁移是业务结构，`PostgresDatabase` 因此留在 server）。
+# 只给源站（native）用：reqwest / tokio 编不到 wasm，边缘 Worker 走 workers-rs 自己的 fetch。
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+sha2.workspace = true
+url.workspace = true
+chrono.workspace = true
+reqwest.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+base64.workspace = true
+rsa.workspace = true

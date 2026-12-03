@@ -3,6 +3,7 @@
 //! 不经 `mod.rs` 转导出。依赖统一在 `crate::app` 里手动组装。
 
 pub mod auth;
+pub mod billing;
 pub mod event;
 pub mod site;
 pub mod stats;

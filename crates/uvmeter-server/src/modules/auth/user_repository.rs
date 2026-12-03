@@ -1,11 +1,11 @@
 use anyhow::Context;
 use sea_orm::sea_query::OnConflict;
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait, TryInsertResult};
+use uvmeter_infra::google::GoogleIdClaims;
+use uvmeter_infra::snowflake::{SnowflakeGenerator, SnowflakeId};
 
 use crate::entity::audit::{AuditedEntity, DbClock};
 use crate::entity::t_users;
-use crate::infra::google::GoogleIdClaims;
-use crate::infra::snowflake::{SnowflakeGenerator, SnowflakeId};
 use crate::modules::auth::domain::User;
 
 /// 账号表（`t_users`）访问。

@@ -4,12 +4,13 @@ use axum::routing::get;
 use tokio::net::TcpListener;
 use tower_http::trace::TraceLayer;
 use tracing::info;
+use uvmeter_infra::shutdown::ShutdownSignal;
 
 use crate::http::error::ApiError;
 use crate::http::health::HealthController;
 use crate::http::state::AppState;
-use crate::infra::shutdown::ShutdownSignal;
 use crate::modules::auth::AuthModule;
+use crate::modules::billing::BillingModule;
 use crate::modules::site::SiteModule;
 use crate::modules::stats::StatsModule;
 
@@ -24,6 +25,7 @@ impl HttpServer {
         let api = Router::new()
             .route("/health", get(HealthController::check))
             .merge(AuthModule::router())
+            .merge(BillingModule::router())
             .merge(SiteModule::router())
             .merge(StatsModule::router());
         Router::new()

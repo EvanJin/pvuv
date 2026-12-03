@@ -17,6 +17,13 @@ max_connections = 10
 # queue_id = "..."          # wrangler queues info uvmeter-ingest
 # api_token 用环境变量 UVMETER_CLOUDFLARE__API_TOKEN 提供（需要 Queues 读写权限）
 
+# 订阅收款（Waffo Pancake）。不配 = 不收款：计费接口回「支付暂不可用」，所有账号按免费档。准备步骤见 DEPLOY.md 4b。
+# [waffo]
+# merchant_id = "..."
+# store_id = "..."
+# environment = "test"      # test / prod，缺省 test
+# private_key 用环境变量 UVMETER_WAFFO__PRIVATE_KEY 提供
+
 [consume]
 batch_size = 100
 visibility_timeout_ms = 60000

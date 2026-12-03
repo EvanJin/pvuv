@@ -70,7 +70,9 @@
 Cargo.toml                 # workspace，edition 2024
 crates/uvmeter-core/          # wire/、score/、classify/、page/（可编译到 wasm）
 crates/uvmeter-edge/          # workers-rs：POST /in → 校验 + Origin 白名单 + cf 补全 + IP HMAC + 实时打分 → Queue
-crates/uvmeter-server/        # 二进制 uvmeter：app.rs（组装根）、cli.rs、config.rs、infra/、http/、modules/{event,site,stats}
+crates/uvmeter-infra/         # 与业务无关的基建（2026-12-04 从 server 的 infra/ 拆出）：cloudflare/（API、KV、队列拉取）、google、snowflake、shutdown、waffo/（签名、客户端、回调验签）
+                              # 判据：不认识任何业务表与业务规则、只跟外部服务或运行时打交道的进这里；认识业务的（如 billing 的 WaffoGateway）留在 server
+crates/uvmeter-server/        # 二进制 uvmeter：app.rs（组装根）、cli.rs、config.rs、infra/postgres（跑业务迁移，留在 server）、http/、modules/{auth,billing,event,site,stats}
 crates/uvmeter-server/src/{entity,migration}/   # SeaORM 实体与迁移（ADR 0002；原 migrations/postgres/ 已删除）
 fixtures/                  # 本地消费用的 QueuedEvent jsonl
 docker-compose.yml         # 本地 PostgreSQL（端口 54329）

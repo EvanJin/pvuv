@@ -4,10 +4,10 @@ use sea_orm::{
     ActiveValue, ColumnTrait, ConnectionTrait, DatabaseConnection, DatabaseTransaction, EntityTrait, QueryFilter,
     QueryOrder, TransactionTrait, TryInsertResult,
 };
+use uvmeter_infra::snowflake::SnowflakeGenerator;
 
 use crate::entity::audit::AuditedEntity;
 use crate::entity::t_sites;
-use crate::infra::snowflake::SnowflakeGenerator;
 use crate::modules::site::domain::{Site, SiteInput};
 
 /// 站点表（`t_sites`）访问。所有查询都带上归属账号与「未删除」，越权读写和读到已删站点在查询层就不可能发生。

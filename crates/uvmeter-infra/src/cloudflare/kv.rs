@@ -1,6 +1,6 @@
 use url::form_urlencoded::byte_serialize;
 
-use crate::infra::cloudflare::api_client::CloudflareApiClient;
+use crate::cloudflare::api_client::CloudflareApiClient;
 
 /// Workers KV 命名空间的读写（经 Cloudflare REST API）。只认 KV 协议，key 的格式由调用方决定。
 #[derive(Debug, Clone)]

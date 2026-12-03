@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
-
-use crate::infra::snowflake::SnowflakeId;
+use uvmeter_infra::snowflake::SnowflakeId;
 
 /// 控制台账号（线上字段 snake_case）。
 #[derive(Debug, Clone, Serialize)]

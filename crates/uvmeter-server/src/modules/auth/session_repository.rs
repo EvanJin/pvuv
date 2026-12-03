@@ -1,9 +1,9 @@
 use anyhow::Context;
 use sea_orm::{ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
+use uvmeter_infra::snowflake::SnowflakeGenerator;
 
 use crate::entity::audit::{AuditedEntity, DbClock};
 use crate::entity::{t_sessions, t_users};
-use crate::infra::snowflake::SnowflakeGenerator;
 use crate::modules::auth::domain::User;
 
 /// 会话表（`t_sessions`）访问。

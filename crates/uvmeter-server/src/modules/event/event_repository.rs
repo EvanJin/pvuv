@@ -1,8 +1,8 @@
 use anyhow::Context;
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait, TryInsertResult};
+use uvmeter_infra::snowflake::SnowflakeGenerator;
 
 use crate::entity::t_events;
-use crate::infra::snowflake::SnowflakeGenerator;
 use crate::modules::event::event_row::EventRow;
 
 /// 事件存储。抽成 trait 是为日后事件量上来后换 ClickHouse 留口子：届时只新增一个实现，

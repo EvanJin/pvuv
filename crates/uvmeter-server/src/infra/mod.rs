@@ -1,7 +1,4 @@
-//! 与宿主和外部系统打交道的基础设施，不认识任何业务字段。
+//! 源站自己的基础设施。与业务无关的外部系统客户端（Cloudflare、Google、Waffo、雪花 ID、退出信号）在
+//! `uvmeter-infra` 包里；这里只剩 PostgreSQL：它跑的是本仓的迁移（`crate::migration`，即业务表结构），离不开业务。
 
-pub mod cloudflare;
-pub mod google;
 pub mod postgres;
-pub mod shutdown;
-pub mod snowflake;

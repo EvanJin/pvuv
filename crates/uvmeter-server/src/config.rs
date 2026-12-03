@@ -3,6 +3,8 @@ use std::path::Path;
 use anyhow::Context;
 use config::{Config, Environment, File};
 use serde::Deserialize;
+use uvmeter_infra::google::GoogleConfig;
+use uvmeter_infra::waffo::WaffoConfig;
 
 /// 源站配置。来源优先级：环境变量 > 配置文件。
 ///
@@ -23,6 +25,10 @@ pub struct AppConfig {
     pub cloudflare: Option<CloudflareConfig>,
     #[serde(default)]
     pub consume: ConsumeConfig,
+    /// Waffo Pancake 收款（`UVMETER_WAFFO__MERCHANT_ID` / `__STORE_ID` / `__PRIVATE_KEY` / `__ENVIRONMENT`）。
+    /// 不配时计费接口回「支付暂不可用」，套餐一律按免费档算，其余接口不受影响。
+    #[serde(default)]
+    pub waffo: Option<WaffoConfig>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -49,12 +55,6 @@ pub struct AuthConfig {
     pub cookie_secure: bool,
     /// 会话有效期（天）。
     pub session_days: i64,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct GoogleConfig {
-    pub client_id: String,
-    pub client_secret: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]

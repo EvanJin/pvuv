@@ -2,7 +2,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde::{Deserialize, Serialize};
 
-use crate::infra::cloudflare::api_client::CloudflareApiClient;
+use crate::cloudflare::api_client::CloudflareApiClient;
 
 /// Cloudflare Queues 的 HTTP pull consumer 客户端。
 ///

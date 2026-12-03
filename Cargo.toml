@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/uvmeter-core", "crates/uvmeter-edge", "crates/uvmeter-server"]
+members = ["crates/uvmeter-core", "crates/uvmeter-edge", "crates/uvmeter-infra", "crates/uvmeter-server"]
 
 [workspace.package]
 version = "0.1.1"
@@ -12,6 +12,7 @@ publish = false
 # 边缘（wasm）和源站（native）两侧出现不同版本、导致 core 的线上格式漂移。
 [workspace.dependencies]
 uvmeter-core = { path = "crates/uvmeter-core" }
+uvmeter-infra = { path = "crates/uvmeter-infra" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -46,6 +47,9 @@ anyhow = "1"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 base64 = "0.22"
+# Waffo Pancake（收款）的请求签名与回调验签都是 RSA-SHA256（PKCS#1 v1.5）。Rust 没有官方 SDK，照 `@waffo/pancake-ts` 0.26 自己实现。
+# 0.10 用 digest 0.11，与上面的 sha2 0.11 同一套；只开签名 / 验签与 DER 解码，不要默认的 getrandom（签名是确定性的，不需要随机数）。
+rsa = { version = "0.10", default-features = false, features = ["std", "encoding", "pkcs1v15"] }
 
 [profile.release]
 # 边缘 wasm 受 Workers 包体积上限约束，release 优先体积；源站同 profile 影响不大。

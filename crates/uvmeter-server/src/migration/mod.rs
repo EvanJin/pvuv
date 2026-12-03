@@ -5,6 +5,7 @@
 //! 不改已有的：已执行的迁移改了不会再跑，线上与本地就对不上了。
 
 mod m20261203_000001_init;
+mod m20261204_000001_billing;
 
 use sea_orm_migration::prelude::*;
 
@@ -14,7 +15,10 @@ pub struct Migrator;
 #[async_trait::async_trait]
 impl MigratorTrait for Migrator {
     fn migrations() -> Vec<Box<dyn MigrationTrait>> {
-        vec![Box::new(m20261203_000001_init::Migration)]
+        vec![
+            Box::new(m20261203_000001_init::Migration),
+            Box::new(m20261204_000001_billing::Migration),
+        ]
     }
 
     /// 执行记录表也遵守 `t_` 前缀（默认是 `seaql_migrations`）。

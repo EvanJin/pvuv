@@ -5,7 +5,12 @@
 //! 表结构的真实来源是 `crate::migration`：改表先加迁移，再同步改这里。
 
 pub mod audit;
+pub mod t_checkouts;
 pub mod t_events;
+pub mod t_payment_events;
+pub mod t_payments;
+pub mod t_prices;
 pub mod t_sessions;
 pub mod t_sites;
+pub mod t_subscriptions;
 pub mod t_users;

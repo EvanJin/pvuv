@@ -1,5 +1,5 @@
-import { HttpClient } from '@pvuv/http-client';
-import { inject, injectable } from '@pvuv/ioc';
+import { HttpClient } from '@uvmeter/http-client';
+import { inject, injectable } from '@uvmeter/ioc';
 
 /**
  * repository 基类：把 `HttpClient` 的注入收在一处（照 meme）。

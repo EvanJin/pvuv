@@ -1,5 +1,5 @@
-import { HttpClient, type HttpResponse } from '@pvuv/http-client';
-import { inject, injectable } from '@pvuv/ioc';
+import { HttpClient, type HttpResponse } from '@uvmeter/http-client';
+import { inject, injectable } from '@uvmeter/ioc';
 import { BaseRepository } from '@/repositories/base.repository';
 import { type Site, SiteDeletedSchema, type SiteInput, SiteListSchema, SiteSchema } from '@/repositories/sites/schema';
 

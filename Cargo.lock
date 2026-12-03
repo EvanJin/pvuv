@@ -1390,58 +1390,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pvuv-core"
-version = "0.1.0"
-dependencies = [
- "bitflags",
- "serde",
- "serde_json",
- "thiserror",
- "url",
-]
-
-[[package]]
-name = "pvuv-edge"
-version = "0.1.0"
-dependencies = [
- "hex",
- "hmac",
- "pvuv-core",
- "serde",
- "serde_json",
- "sha2",
- "worker",
-]
-
-[[package]]
-name = "pvuv-server"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "axum",
- "axum-extra",
- "base64 0.22.1",
- "chrono",
- "clap",
- "config",
- "cookie",
- "hex",
- "pvuv-core",
- "rand",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "sqlx",
- "thiserror",
- "tokio",
- "tower-http 0.7.1",
- "tracing",
- "tracing-subscriber",
- "url",
-]
-
-[[package]]
 name = "quinn"
 version = "0.11.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2589,6 +2537,58 @@ name = "utf_types"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
+
+[[package]]
+name = "uvmeter-core"
+version = "0.1.0"
+dependencies = [
+ "bitflags",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "url",
+]
+
+[[package]]
+name = "uvmeter-edge"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2",
+ "uvmeter-core",
+ "worker",
+]
+
+[[package]]
+name = "uvmeter-server"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "axum-extra",
+ "base64 0.22.1",
+ "chrono",
+ "clap",
+ "config",
+ "cookie",
+ "hex",
+ "rand",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tower-http 0.7.1",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "uvmeter-core",
+]
 
 [[package]]
 name = "valuable"

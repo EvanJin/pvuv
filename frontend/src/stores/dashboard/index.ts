@@ -1,5 +1,5 @@
-import { HttpClient } from '@pvuv/http-client';
-import { inject, injectable } from '@pvuv/ioc';
+import { HttpClient } from '@uvmeter/http-client';
+import { inject, injectable } from '@uvmeter/ioc';
 import { makeAutoObservable, runInAction } from 'mobx';
 import type { DailyPoint, ExclusionBreakdown, Overview, PageRow, QualityRow, SourceRow } from '@/repositories/stats/schema';
 import { StatsRepository } from '@/repositories/stats/stats.repository';

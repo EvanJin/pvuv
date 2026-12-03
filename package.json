@@ -1,5 +1,5 @@
 {
-  "name": "pvuv",
+  "name": "uvmeter",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.2",
@@ -9,6 +9,6 @@
   ],
   "scripts": {
     "typecheck": "bun run --filter '*' typecheck",
-    "lint": "bun run --filter '@pvuv/frontend' lint && bun run --filter './packages/*' typecheck"
+    "lint": "bun run --filter '@uvmeter/frontend' lint && bun run --filter './packages/*' typecheck"
   }
 }

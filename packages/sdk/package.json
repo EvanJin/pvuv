@@ -1,5 +1,5 @@
 {
-  "name": "@pvuv/sdk",
+  "name": "@uvmeter/sdk",
   "version": "0.1.0",
   "private": true,
   "description": "Uvmeter 采集脚本 insight.js：嵌在被统计站点上，上报到边缘 Worker 的 /in",

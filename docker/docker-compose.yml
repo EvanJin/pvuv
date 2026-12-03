@@ -10,9 +10,9 @@
 # 端口与其它仓错开，几个仓的开发环境可以同时起：
 #   db 5449、backend 15200、frontend 5393（meme 是 5439/15100/5383，threadmuse 5437/15000/5373，prow 5435/5436/5273）。
 #
-# 项目名决定容器名（pvuv-dev-db-1）与命名卷前缀（Makefile 的 DEV_PROJECT 要与它一致）。
+# 项目名决定容器名（uvmeter-dev-db-1）与命名卷前缀（Makefile 的 DEV_PROJECT 要与它一致）。
 # ⚠️ 不能与别的仓的 compose 项目同名：同名时 `up` 会把对方的同名服务容器当成自己的重建。
-name: pvuv-dev
+name: uvmeter-dev
 
 x-env-file: &env_file
   - .env.dev
@@ -24,11 +24,11 @@ services:
     restart: on-failure:5
     environment:
       TZ: UTC
-      # 只在首次初始化空数据目录时生效。与 .env.dev 的 PVUV_POSTGRES__URL、Makefile 的 DB_USER / DB_DATABASE、
+      # 只在首次初始化空数据目录时生效。与 .env.dev 的 UVMETER_POSTGRES__URL、Makefile 的 DB_USER / DB_DATABASE、
       # 下面 healthcheck 的 -U / -d 四处一致
-      POSTGRES_USER: pvuv
-      POSTGRES_PASSWORD: pvuv
-      POSTGRES_DB: pvuv
+      POSTGRES_USER: uvmeter
+      POSTGRES_PASSWORD: uvmeter
+      POSTGRES_DB: uvmeter
     ports:
       # 宿主 5449 → 容器 5432。这个映射**只给宿主上的 psql/GUI 用**；
       # backend 在容器网络里连的是 `db:5432`（服务名 + 容器内端口）。
@@ -38,7 +38,7 @@ services:
       # `rm -rf docker/volumes/pg_data` 即重置开发库。`docker compose down -v` 删不掉它。
       - ./volumes/pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U pvuv -d pvuv']
+      test: ['CMD-SHELL', 'pg_isready -U uvmeter -d uvmeter']
       interval: 2s
       timeout: 3s
       retries: 15
@@ -49,7 +49,7 @@ services:
     restart: on-failure:5
     build:
       context: ..
-      dockerfile: crates/pvuv-server/Dockerfile.dev
+      dockerfile: crates/uvmeter-server/Dockerfile.dev
     ports:
       - '15200:15200'
     # 变量全部经 env_file 从 .env.dev 进容器，**刻意没有 `environment:`**：
@@ -57,30 +57,30 @@ services:
     # 把 env_file 里的真值悄悄盖掉（meme 的结论）。
     # ⚠️ env_file 只在**创建容器**时读：改了 .env.dev 要 `make down && make up-d`。
     #
-    # ---- backend 读的变量（前缀 PVUV_，层级用 `__`；新增变量时在这里补一条说明）----
-    # PVUV_POSTGRES__URL        开发库连接串，主机是服务名 `db`、端口是容器内 5432。
-    # PVUV_SERVER__LISTEN       0.0.0.0:15200（容器内外同号）。
-    # PVUV_AUTH__APP_BASE_URL   前端地址，校验 OAuth 回调地址用，本地是 http://localhost:5393。
-    # PVUV_AUTH__COOKIE_SECURE  本地 http 必须是 false，否则浏览器不存会话 cookie。
-    # PVUV_AUTH__ALLOWED_EMAILS 允许登录的邮箱（逗号分隔）；留空 = 任何 Google 账号都能登录。
-    # PVUV_GOOGLE__CLIENT_ID / PVUV_GOOGLE__CLIENT_SECRET
+    # ---- backend 读的变量（前缀 UVMETER_，层级用 `__`；新增变量时在这里补一条说明）----
+    # UVMETER_POSTGRES__URL        开发库连接串，主机是服务名 `db`、端口是容器内 5432。
+    # UVMETER_SERVER__LISTEN       0.0.0.0:15200（容器内外同号）。
+    # UVMETER_AUTH__APP_BASE_URL   前端地址，校验 OAuth 回调地址用，本地是 http://localhost:5393。
+    # UVMETER_AUTH__COOKIE_SECURE  本地 http 必须是 false，否则浏览器不存会话 cookie。
+    # UVMETER_AUTH__ALLOWED_EMAILS 允许登录的邮箱（逗号分隔）；留空 = 任何 Google 账号都能登录。
+    # UVMETER_GOOGLE__CLIENT_ID / UVMETER_GOOGLE__CLIENT_SECRET
     #                           Google OAuth 凭据。授权回调地址要在 Google 控制台登记
     #                           {APP_BASE_URL}/oauth/callback。
-    # PVUV_CLOUDFLARE__*        本地一般不配：不配时新建站点只写库、不同步边缘 KV，也不从队列消费。
+    # UVMETER_CLOUDFLARE__*        本地一般不配：不配时新建站点只写库、不同步边缘 KV，也不从队列消费。
     env_file: *env_file
     depends_on:
       db:
         condition: service_healthy
     volumes:
       # 挂源码，watchexec 发现改动后重编重启（见 Dockerfile.dev）
-      - ../Cargo.toml:/usr/local/pvuv/Cargo.toml
-      - ../Cargo.lock:/usr/local/pvuv/Cargo.lock
-      - ../crates:/usr/local/pvuv/crates
-      - ../migrations:/usr/local/pvuv/migrations
-      - ../fixtures:/usr/local/pvuv/fixtures:ro
+      - ../Cargo.toml:/usr/local/uvmeter/Cargo.toml
+      - ../Cargo.lock:/usr/local/uvmeter/Cargo.lock
+      - ../crates:/usr/local/uvmeter/crates
+      - ../migrations:/usr/local/uvmeter/migrations
+      - ../fixtures:/usr/local/uvmeter/fixtures:ro
       # 编译产物与依赖缓存放命名卷：宿主的 target 是 macOS 产物，盖进 Linux 容器会全量重编，
       # 而且 bind mount 上的增量编译慢得多。依赖变了不需要清卷，cargo 自己会增量处理。
-      - backend_target:/usr/local/pvuv/target
+      - backend_target:/usr/local/uvmeter/target
       - cargo_registry:/usr/local/cargo/registry
     networks:
       - devnet
@@ -101,7 +101,7 @@ services:
       # Google OAuth 的 client_id，前端拼授权地址用（构建期变量，见 frontend/vite.config.ts 的 define）。
       # 与 backend 共用 .env.dev 里的同一个值；client_id 本就出现在跳转 URL 里，不是秘密。
       # 变量名刻意与宿主侧不同名，不是同名转发。
-      PVUV_APP_GOOGLE_CLIENT_ID: ${PVUV_GOOGLE__CLIENT_ID:-}
+      UVMETER_APP_GOOGLE_CLIENT_ID: ${UVMETER_GOOGLE__CLIENT_ID:-}
     depends_on:
       - backend
     volumes:

@@ -1,4 +1,4 @@
-import { injectable } from '@pvuv/ioc';
+import { injectable } from '@uvmeter/ioc';
 import { makeAutoObservable } from 'mobx';
 
 /**

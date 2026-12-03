@@ -18,14 +18,14 @@
 
 | 层 | 选型 | 理由 |
 |---|---|---|
-| 边缘 Worker | **workers-rs**（`worker` 0.9 + `worker-build`） | 实时打分要在 `/in` 跑一次、在 `/v` 再跑一次，源站消费时也要用。只有边缘也写 Rust，打分引擎才能只写一份（见 `pvuv-core`）。用 TS 写边缘就得维护两份打分逻辑。 |
-| 共享核心 | **`pvuv-core` crate**（可编译到 wasm，不依赖 IO 和 tokio） | 放上报格式定义、`BotFlags`、`Verdict`、打分器、ASN 与爬虫分类、URL/UTM 解析。边缘和源站共用同一份。 |
+| 边缘 Worker | **workers-rs**（`worker` 0.9 + `worker-build`） | 实时打分要在 `/in` 跑一次、在 `/v` 再跑一次，源站消费时也要用。只有边缘也写 Rust，打分引擎才能只写一份（见 `uvmeter-core`）。用 TS 写边缘就得维护两份打分逻辑。 |
+| 共享核心 | **`uvmeter-core` crate**（可编译到 wasm，不依赖 IO 和 tokio） | 放上报格式定义、`BotFlags`、`Verdict`、打分器、ASN 与爬虫分类、URL/UTM 解析。边缘和源站共用同一份。 |
 | 边缘 → 源站 | **Cloudflare Queues + HTTP pull consumer** | 和参考实现一样用 Queue 削峰。区别是改由源站主动拉取并 ack：源站宕机或发版时，事件留在队列保留期内，不会丢。不需要给源站开公网入口。 |
 | 源站 Web 框架 | **axum 0.8** + tokio 1.x + tower-http 0.7 | 由 tokio 团队维护，用的是 tower 中间件生态，是社区主流。handler 可以写成结构体的关联函数，满足「不写自由函数」的规范。 |
 | 存储 | **PostgreSQL** + **sqlx 0.9**（不上 ORM） | 站点、令牌等业务数据和事件原始表都放在 PostgreSQL。<br>· 事件表用原生按月分区（`PARTITION BY RANGE (ts)`），分区由源站提前创建<br>· 保留期清理直接 DROP 整个月的分区<br>· 统计查询都是手写聚合 SQL，ORM 帮不上什么忙 |
 | KV 同步 | **reqwest 0.13** 调 Cloudflare REST API（与队列拉取共用 `CloudflareApiClient`） | 站点配置变更和批量分析的改判结果，写回边缘 KV，形成 `/v` 闭环（和参考实现一致）。 |
-| 进程形态 | 单个二进制 `pvuv`，用 **clap 4** 子命令 `serve` / `consume` / `migrate` / `all` | 小规模部署跑 `all` 一个进程即可；量大时各角色各自扩缩容。迁移单独作为发版步骤执行，不在服务启动时自动跑。 |
-| 配置 | **config 0.15**（TOML + `PVUV_*` 环境变量覆盖） | 对齐参考实现的 `config.example.toml` / `config.local.toml` 私有调参模式。没选 figment，它从 2024 年起就没再更新。 |
+| 进程形态 | 单个二进制 `uvmeter`，用 **clap 4** 子命令 `serve` / `consume` / `migrate` / `all` | 小规模部署跑 `all` 一个进程即可；量大时各角色各自扩缩容。迁移单独作为发版步骤执行，不在服务启动时自动跑。 |
+| 配置 | **config 0.15**（TOML + `UVMETER_*` 环境变量覆盖） | 对齐参考实现的 `config.example.toml` / `config.local.toml` 私有调参模式。没选 figment，它从 2024 年起就没再更新。 |
 | 错误 / 日志 | thiserror 2 + anyhow + tracing | 常规组合。 |
 | 后续再接 | tokio-cron-scheduler（每日分析）、oauth2 + hmac（控制台登录与 API 令牌）、utoipa（OpenAPI，见下方约束）、uaparser（UA 解析，放在源站） | 第一步骨架用不到，用到时再加依赖。 |
 
@@ -49,10 +49,10 @@
   - 偏离参考实现的地方：参考 SDK 上报用 `s`/`e`/`u`/`vid` 这类短键，前端信号字段名还混淆成 `x1`/`x2`。本项目改用完整的 snake_case 字段名。本项目没有存量线上数据，不存在兼容负担；而且项目开源，混淆挡不住读代码的人。
 - **DI 规范的对应做法**：各域的 `mod.rs` 只声明子模块，需要路由的域提供 `XxxModule::router()`。跨域引用按完整路径直接引入，所有依赖在 `app.rs` 里手动组装。
 - **门禁**：
-  - `cargo clippy --workspace --exclude pvuv-edge -- -D warnings`
-  - `cargo clippy -p pvuv-edge --target wasm32-unknown-unknown -- -D warnings`
-  - `cargo build --release -p pvuv-server`
-  - `worker-build --release`（在 `crates/pvuv-edge` 目录执行）
+  - `cargo clippy --workspace --exclude uvmeter-edge -- -D warnings`
+  - `cargo clippy -p uvmeter-edge --target wasm32-unknown-unknown -- -D warnings`
+  - `cargo build --release -p uvmeter-server`
+  - `worker-build --release`（在 `crates/uvmeter-edge` 目录执行）
   - `sg scan`
   - 不做 TDD。
 
@@ -68,9 +68,9 @@
 
 ```
 Cargo.toml                 # workspace，edition 2024
-crates/pvuv-core/          # wire/、score/、classify/、page/（可编译到 wasm）
-crates/pvuv-edge/          # workers-rs：POST /in → 校验 + Origin 白名单 + cf 补全 + IP HMAC + 实时打分 → Queue
-crates/pvuv-server/        # 二进制 pvuv：app.rs（组装根）、cli.rs、config.rs、infra/、http/、modules/{event,site,stats}
+crates/uvmeter-core/          # wire/、score/、classify/、page/（可编译到 wasm）
+crates/uvmeter-edge/          # workers-rs：POST /in → 校验 + Origin 白名单 + cf 补全 + IP HMAC + 实时打分 → Queue
+crates/uvmeter-server/        # 二进制 uvmeter：app.rs（组装根）、cli.rs、config.rs、infra/、http/、modules/{event,site,stats}
 migrations/postgres/       # sites、按月分区的 events
 fixtures/                  # 本地消费用的 QueuedEvent jsonl
 docker-compose.yml         # 本地 PostgreSQL（端口 54329）

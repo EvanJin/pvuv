@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** 看板接口的响应形状（snake_case，与 `crates/pvuv-server/src/modules/stats/domain.rs` 一一对应）。 */
+/** 看板接口的响应形状（snake_case，与 `crates/uvmeter-server/src/modules/stats/domain.rs` 一一对应）。 */
 export const OverviewSchema = z.object({
   pageviews: z.number(),
   visitors: z.number(),
@@ -33,7 +33,7 @@ export const SourceRowSchema = z.object({
 });
 export type SourceRow = z.infer<typeof SourceRowSchema>;
 
-/** 判定取值：与 `pvuv-core` 的 `Verdict`（snake_case 序列化）一致。 */
+/** 判定取值：与 `uvmeter-core` 的 `Verdict`（snake_case 序列化）一致。 */
 export const VerdictSchema = z.enum(['clean', 'suspect', 'bot', 'crawler']);
 export type Verdict = z.infer<typeof VerdictSchema>;
 

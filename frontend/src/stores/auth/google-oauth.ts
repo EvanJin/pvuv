@@ -7,7 +7,7 @@ export type GoogleCallback = { kind: 'code'; code: string; redirect: string } | 
  * Google OAuth 授权码流程的浏览器这一半（照 meme 的 `GoogleOAuthStore`，去掉了 One Tap 与邀请码）。
  *
  * - 授权地址：`response_type=code`、`scope=openid email profile`、`prompt=select_account`；
- * - **回调地址是 `{当前源}/oauth/callback`**，必须与 Google 控制台登记、以及后端 `PVUV_AUTH__APP_BASE_URL` 拼出的地址
+ * - **回调地址是 `{当前源}/oauth/callback`**，必须与 Google 控制台登记、以及后端 `UVMETER_AUTH__APP_BASE_URL` 拼出的地址
  *   **逐字一致**（后端会比对，防止把授权码换给别的站点）；
  * - CSRF 用 `state`：随机值存 sessionStorage，回调时比对，**读一次就清掉**（不管成没成功）。
  */

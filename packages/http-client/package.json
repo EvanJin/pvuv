@@ -1,5 +1,5 @@
 {
-  "name": "@pvuv/http-client",
+  "name": "@uvmeter/http-client",
   "version": "0.3.8",
   "private": true,
   "type": "module",

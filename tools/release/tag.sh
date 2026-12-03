@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 发版 backend:打 tag、推 tag,再把 tag 指向的提交强推到部署分支 deploy/backend,Railway 的 backend 服务监听那个分支自动部署。
 # 2026-12-02 从 meme 仓的 tools/release/tag.sh 原样移植(用户:发版规则「照 meme」;meme 又是照 prow 的);
-# 本仓只有一个 Railway 服务(Rust 的 pvuv,按 railway.json 构建),所以服务名固定为 backend。
+# 本仓只有一个 Railway 服务(Rust 的 uvmeter,按 railway.json 构建),所以服务名固定为 backend。
 #
 #   backend → tag backend-vX.Y.Z → 分支 deploy/backend
 #

@@ -13,7 +13,7 @@ COPY packages/ioc packages/ioc
 COPY packages/http-client packages/http-client
 COPY frontend/package.json frontend/
 
-RUN bun install --no-frozen-lockfile --filter '@pvuv/frontend'
+RUN bun install --no-frozen-lockfile --filter '@uvmeter/frontend'
 
 COPY frontend/ frontend/
 

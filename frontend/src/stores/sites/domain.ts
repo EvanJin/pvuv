@@ -1,4 +1,4 @@
-import type { HttpResponse } from '@pvuv/http-client';
+import type { HttpResponse } from '@uvmeter/http-client';
 import { SiteErrorCode } from '@/repositories/sites/schema';
 
 /**

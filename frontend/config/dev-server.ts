@@ -3,7 +3,7 @@ import type { Plugin, ProxyOptions } from 'vite';
 /**
  * 开发服务器（`vite dev`）的 `/api` 代理与响应头（照 meme 的 `config/dev-server.ts`）。
  *
- * - `/api` 同源转给 backend，**只透传**：登录态是 backend 种在这个源上的 HttpOnly cookie（`pv_session`），
+ * - `/api` 同源转给 backend，**只透传**：登录态是 backend 种在这个源上的 HttpOnly cookie（`uvmeter_session`），
  *   跨域直连会因为不带 cookie 表现为「登录了又像没登录」。目标默认 compose 里的服务名 `backend:15200`；
  *   在宿主上直接跑 dev 时用 `FRONTEND_PROXY_TARGET=http://localhost:15200`。
  * - `X-Robots-Tag: noindex`：开发站不进索引。

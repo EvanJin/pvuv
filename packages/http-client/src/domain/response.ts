@@ -2,7 +2,7 @@
  * 统一响应信封。
  *
  * 字段名对齐 **本仓 backend 的响应契约**(`{ code, errcode?, data, message }`,见
- * `crates/pvuv-server/src/http/envelope.rs` 的 `Envelope` 与 `http/error.rs` 的 `ApiError`)——
+ * `crates/uvmeter-server/src/http/envelope.rs` 的 `Envelope` 与 `http/error.rs` 的 `ApiError`)——
  * 参考实现 cashloan_rn 用的是 `{ code, msg, result }`,那是另一个网关的约定,
  * 移植时必须换成自家的,否则每个调用点都要做一次字段搬运。
  *

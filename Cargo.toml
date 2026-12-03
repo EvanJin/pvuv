@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/pvuv-core", "crates/pvuv-edge", "crates/pvuv-server"]
+members = ["crates/uvmeter-core", "crates/uvmeter-edge", "crates/uvmeter-server"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,7 +11,7 @@ publish = false
 # 版本统一在这里锁定，各 crate 用 `xxx.workspace = true` 引用，避免同一依赖在
 # 边缘（wasm）和源站（native）两侧出现不同版本、导致 core 的线上格式漂移。
 [workspace.dependencies]
-pvuv-core = { path = "crates/pvuv-core" }
+uvmeter-core = { path = "crates/uvmeter-core" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

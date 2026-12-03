@@ -1,7 +1,7 @@
 /**
  * DI 容器包。2026-12-02 从 meme 仓的 `packages/ioc` 原样移植(只改了包名 scope),两仓前端的 DI 写法保持一致。
  *
- * 把 inversify 收在一个边界内:业务代码只从 `@pvuv/ioc` 取容器与装饰器,**不直接
+ * 把 inversify 收在一个边界内:业务代码只从 `@uvmeter/ioc` 取容器与装饰器,**不直接
  * import inversify**。将来换实现或升大版本时,改动面收敛在本包(v6→v8 就删掉了
  * `interfaces` 命名空间、把 `autoBindInjectable` 改名成 `autobind`,若各处散着
  * import,这类改名会变成全仓扫雷)。

@@ -1,5 +1,5 @@
 -- 站点：一个站点可绑定多个域名/子域名（allowed_domains 白名单，防 site_id 盗用）。
--- 变更后需同步到边缘 KV（SITE_CONFIG，key = site:{site_id}），格式见 pvuv_core::wire::site_config。
+-- 变更后需同步到边缘 KV（SITE_CONFIG，key = site:{site_id}），格式见 uvmeter_core::wire::site_config。
 CREATE TABLE sites (
     site_id         TEXT PRIMARY KEY CHECK (site_id ~ '^[A-Za-z0-9]{8}$'),
     name            TEXT NOT NULL,

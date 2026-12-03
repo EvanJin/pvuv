@@ -10,7 +10,7 @@
 
 COMPOSE := docker compose -f docker/docker-compose.yml --env-file docker/.env.dev
 # compose 项目名（= docker-compose.yml 的 name:），命名卷前缀
-DEV_PROJECT := pvuv-dev
+DEV_PROJECT := uvmeter-dev
 # 各服务的 node_modules 命名卷（依赖变更后 `make refresh` 清掉）。
 # ⚠️ 与 docker/docker-compose.yml 的 volumes 声明**必须一一对应**：新增 workspace 包时两边都加一行，
 # 否则 refresh 清不到它的卷，依赖变更后那个包停在旧状态（症状是 `Module not found`，报错却指向使用方的源码）。
@@ -19,8 +19,8 @@ DEV_NODE_MODULES_VOLUMES := frontend_node_modules pkg_ioc_node_modules pkg_http_
 BACKEND_PORT ?= 15200
 # 开发库账号/库名，仅供 `make psql` / `make seed` 拼命令用。**必须与 docker-compose.yml 里 db 服务的
 # POSTGRES_USER / POSTGRES_DB 一致**——make 读不到 docker/.env.dev，只能在这里重复一份。
-DB_USER ?= pvuv
-DB_DATABASE ?= pvuv
+DB_USER ?= uvmeter
+DB_DATABASE ?= uvmeter
 # compose 里的服务名。`up` / `up-d` / `rebuild` / `restart` / `logs` 用它把**位置参数**认出来：
 # `make up-d db` 比 `make up-d SERVICE=db` 好敲；可以一次给多个（`make restart backend frontend`）。
 # ⚠️ 与 docker/docker-compose.yml 的 services 一一对应，加服务要同步加在这里。
@@ -36,9 +36,9 @@ install: ## 安装 JS workspace 依赖（bun）
 
 # 门禁：Rust（clippy -D warnings，边缘按 wasm 目标单独查）+ ast-grep 禁止自由函数 + JS 侧 lint/typecheck。
 lint: ## 全仓 lint 门禁（clippy + ast-grep + 前端/SDK lint）
-	cargo clippy --workspace --exclude pvuv-edge -- -D warnings
-	cargo clippy -p pvuv-edge --target wasm32-unknown-unknown -- -D warnings
-	cargo build -p pvuv-core --target wasm32-unknown-unknown
+	cargo clippy --workspace --exclude uvmeter-edge -- -D warnings
+	cargo clippy -p uvmeter-edge --target wasm32-unknown-unknown -- -D warnings
+	cargo build -p uvmeter-core --target wasm32-unknown-unknown
 	sg scan
 	bun run lint
 
@@ -46,10 +46,10 @@ typecheck: ## JS workspace 类型检查
 	bun run typecheck
 
 build: ## 生产构建：backend 二进制 + 边缘 wasm + SDK + 前端
-	cargo build --release -p pvuv-server
-	bun run --filter @pvuv/sdk build
-	cd crates/pvuv-edge && worker-build --release
-	bun run --filter @pvuv/frontend build
+	cargo build --release -p uvmeter-server
+	bun run --filter @uvmeter/sdk build
+	cd crates/uvmeter-edge && worker-build --release
+	bun run --filter @uvmeter/frontend build
 
 # ---- compose 全栈 dev ----
 # 约定：up/rebuild 前台运行（实时日志），Ctrl-C 停止；彻底清理容器/网络用 down。
@@ -106,15 +106,15 @@ seed: ## 灌入演示数据；例 make seed OWNER=you@example.com
 		"INSERT INTO sites (site_id, name, allowed_domains, owner_user_id) \
 		 SELECT 'Ab3xK9pQ', 'Demo', '{example.com}', user_id FROM users WHERE email = '$(OWNER)' \
 		 ON CONFLICT (site_id) DO UPDATE SET owner_user_id = EXCLUDED.owner_user_id"
-	$(COMPOSE) exec backend ./target/debug/pvuv consume --from-file fixtures/queued-events.jsonl
+	$(COMPOSE) exec backend ./target/debug/uvmeter consume --from-file fixtures/queued-events.jsonl
 
 # ---- 采集链路联调（真实队列）----
-# 本地 wrangler dev 写不进真实队列，完整链路要用部署好的开发版边缘（crates/pvuv-edge/wrangler.toml 的 [env.dev]）：
-#   浏览器（make dev-page）→ 开发版边缘 /in → 开发队列 pvuv-ingest-dev → make consume → 开发库 → 看板
-# 队列 id 取自 docker/.env.dev 的 PVUV_CLOUDFLARE__QUEUE_ID（本地填开发队列，线上 Railway 填正式队列）。
+# 本地 wrangler dev 写不进真实队列，完整链路要用部署好的开发版边缘（crates/uvmeter-edge/wrangler.toml 的 [env.dev]）：
+#   浏览器（make dev-page）→ 开发版边缘 /in → 开发队列 uvmeter-ingest-dev → make consume → 开发库 → 看板
+# 队列 id 取自 docker/.env.dev 的 UVMETER_CLOUDFLARE__QUEUE_ID（本地填开发队列，线上 Railway 填正式队列）。
 
 consume: ## 前台从开发队列消费（Ctrl-C 停止；队列 id 见 docker/.env.dev）
-	$(COMPOSE) exec backend ./target/debug/pvuv consume
+	$(COMPOSE) exec backend ./target/debug/uvmeter consume
 
 # 端口 5394 紧挨前端 5393；页面来源主机必须是 localhost（站点白名单里填的就是它），所以绑 localhost 而不是 0.0.0.0。
 # 带 SPA 回退（不存在的路径返回 index.html）：在 /pricing 这类 pushState 出来的地址上刷新也不会 404，见脚本说明。
@@ -125,20 +125,20 @@ dev-page: ## 起采集联调页 http://localhost:5394/?site=<站点ID>&edge=<开
 # 三样东西分开发，一次性准备工作与环境变量清单见 DEPLOY.md：
 #   backend   → Railway（打 tag + 推 deploy/backend，Railway 监听该分支，按 railway.json 构建；数据库是 Supabase）
 #   frontend  → Cloudflare Workers（frontend/wrangler.json：控制台 + 落地页，/api 同源转发到 Railway）
-#   edge      → Cloudflare Workers（crates/pvuv-edge/wrangler.toml：insight.js 与 /in，写 Cloudflare Queue）
+#   edge      → Cloudflare Workers（crates/uvmeter-edge/wrangler.toml：insight.js 与 /in，写 Cloudflare Queue）
 #
 # 发版顺序：先 backend，再 edge，最后 frontend。
-#   - 队列消息有版本号，消费端（backend）必须先认识新版本，边缘才能开始写（见 pvuv-core 的 QueuedEvent）；
+#   - 队列消息有版本号，消费端（backend）必须先认识新版本，边缘才能开始写（见 uvmeter-core 的 QueuedEvent）；
 #   - 前端调的接口要先在 backend 上线。
 
 # backend → Railway。新版本：make release-backend VERSION=0.1.0；回滚：用旧版本号再跑一次（tag 已存在时只部署）。
 # 推送前列出与线上版本的差异并要求输入 y。deploy/backend 分支只由这个脚本写，别在上面提交。
-# 迁移在 Railway 的 preDeployCommand 里跑（`pvuv migrate`），失败则这次部署不会切流量。
+# 迁移在 Railway 的 preDeployCommand 里跑（`uvmeter migrate`），失败则这次部署不会切流量。
 release-backend: ## 发版 / 回滚 backend 到 Railway；例 make release-backend VERSION=0.1.0 [REF=…]
 	@tools/release/tag.sh "$(VERSION)" "$(REF)"
 
-backend-image: ## 本地按 crates/pvuv-server/Dockerfile 构建线上同款镜像（只检查能不能构建，不推送）
-	docker build -f crates/pvuv-server/Dockerfile -t uvmeter-backend:local .
+backend-image: ## 本地按 crates/uvmeter-server/Dockerfile 构建线上同款镜像（只检查能不能构建，不推送）
+	docker build -f crates/uvmeter-server/Dockerfile -t uvmeter-backend:local .
 
 # 构建期变量从 DEPLOY_ENV_FILE 读（gitignored；模板 docker/.env.deploy.example）。它们由 vite 的 define 编进浏览器 JS，
 # Cloudflare 的 vars 注入不进去，必须在跑构建的这个 shell 里就有值；缺了直接失败，不会带着占位地址发上线。
@@ -151,21 +151,21 @@ deploy-frontend: ## 构建前端并部署到 Cloudflare Workers（控制台 + �
 	@tools/release/check-release-branch.sh frontend
 	@tools/release/check-placeholders.sh frontend/wrangler.json
 	@$(LOAD_DEPLOY_ENV); \
-	  : "$${PVUV_APP_PUBLIC_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_PUBLIC_ORIGIN=https://<正式域名>}"; \
-	  : "$${PVUV_APP_INGEST_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_INGEST_ORIGIN=https://in.uvmeter.ai}"; \
-	  : "$${PVUV_APP_GOOGLE_CLIENT_ID:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_GOOGLE_CLIENT_ID=<Google OAuth 客户端 ID>}"
-	@$(LOAD_DEPLOY_ENV); bun run --filter @pvuv/frontend deploy
+	  : "$${UVMETER_APP_PUBLIC_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_PUBLIC_ORIGIN=https://<正式域名>}"; \
+	  : "$${UVMETER_APP_INGEST_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_INGEST_ORIGIN=https://in.uvmeter.ai}"; \
+	  : "$${UVMETER_APP_GOOGLE_CLIENT_ID:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_GOOGLE_CLIENT_ID=<Google OAuth 客户端 ID>}"
+	@$(LOAD_DEPLOY_ENV); bun run --filter @uvmeter/frontend deploy
 
 deploy-frontend-check: ## 只检查前端 Worker 配置与打包（wrangler dry-run，不发布、不用登录；先 make build 或 bun run build）
-	bun run --filter @pvuv/frontend deploy:check
+	bun run --filter @uvmeter/frontend deploy:check
 
 # 边缘：先构建 insight.js（作为 Worker 的静态资源一起上传），再由 wrangler 调 worker-build 编 wasm 并发布。
 deploy-edge: ## 构建 insight.js 与边缘 wasm 并部署到 Cloudflare Workers（需先 wrangler login；只在 release/* 分支上）
 	@tools/release/check-release-branch.sh edge
-	@tools/release/check-placeholders.sh crates/pvuv-edge/wrangler.toml
-	bun run --filter @pvuv/sdk build
-	cd crates/pvuv-edge && bunx wrangler@4 deploy
+	@tools/release/check-placeholders.sh crates/uvmeter-edge/wrangler.toml
+	bun run --filter @uvmeter/sdk build
+	cd crates/uvmeter-edge && bunx wrangler@4 deploy
 
 deploy-edge-check: ## 只检查边缘 Worker 配置与打包（wrangler dry-run，不发布）
-	bun run --filter @pvuv/sdk build
-	cd crates/pvuv-edge && bunx wrangler@4 deploy --dry-run --outdir .wrangler/dry-run
+	bun run --filter @uvmeter/sdk build
+	cd crates/uvmeter-edge && bunx wrangler@4 deploy --dry-run --outdir .wrangler/dry-run

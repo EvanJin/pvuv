@@ -7,7 +7,7 @@ export interface SignalLook {
 /**
  * 信号的展示文案（设计稿 04 · Traffic quality · Why flagged，2026-12-03）。
  *
- * 键是后端 `SignalRow.signal`，即 `pvuv-core` 的 `BotFlags` 位名的小写；位值与参考实现一致、只增不改，所以键也稳定。
+ * 键是后端 `SignalRow.signal`，即 `uvmeter-core` 的 `BotFlags` 位名的小写；位值与参考实现一致、只增不改，所以键也稳定。
  * 这里收了全部已定义的位，包括实时初审还没采集的（UA / Client Hints 不一致、时区不一致、复审信号）——
  * 它们现在不会出现在数据里，但等边缘或复审开始写这些位时，看板不用跟着发版就有文案。
  * 不认识的键（更新的边缘写入的新位）原样显示键名，不丢行。

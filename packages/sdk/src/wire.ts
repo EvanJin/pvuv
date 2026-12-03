@@ -1,7 +1,7 @@
 /**
  * 上报的线上格式（snake_case）。
  *
- * 与 `crates/pvuv-core/src/wire/ingest_event.rs` 的 `IngestEvent` / `ClientSignals` **一一对应**，
+ * 与 `crates/uvmeter-core/src/wire/ingest_event.rs` 的 `IngestEvent` / `ClientSignals` **一一对应**，
  * 边缘按那份 Rust 结构反序列化与校验（site_id 8 位字母数字、事件名与各 ID ≤ 64、URL 为 http(s) 且 ≤ 2048）。
  * 改字段要两边同时改，并照 `QueuedEvent` 的版本规则先发源站。
  */

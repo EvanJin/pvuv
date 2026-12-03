@@ -14,9 +14,9 @@ export class SiteConfig {
    * 显示写法是「Uvmeter」；技术标识符（域名、Worker 名、`window.uvmeter`）一律全小写 `uvmeter`。
    */
   static readonly NAME = 'Uvmeter';
-  static readonly PUBLIC_ORIGIN = process.env.PVUV_APP_PUBLIC_ORIGIN || 'https://uvmeter.example';
-  static readonly INGEST_ORIGIN = process.env.PVUV_APP_INGEST_ORIGIN || 'https://in.uvmeter.ai';
-  static readonly GOOGLE_CLIENT_ID = process.env.PVUV_APP_GOOGLE_CLIENT_ID || '';
+  static readonly PUBLIC_ORIGIN = process.env.UVMETER_APP_PUBLIC_ORIGIN || 'https://uvmeter.example';
+  static readonly INGEST_ORIGIN = process.env.UVMETER_APP_INGEST_ORIGIN || 'https://in.uvmeter.ai';
+  static readonly GOOGLE_CLIENT_ID = process.env.UVMETER_APP_GOOGLE_CLIENT_ID || '';
   /** 浏览器地址栏 / 手机状态栏颜色 = 页面底色 ground。 */
   static readonly THEME_COLOR = '#0e1116';
 }

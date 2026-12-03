@@ -1,4 +1,4 @@
-import { inject, injectable } from '@pvuv/ioc';
+import { inject, injectable } from '@uvmeter/ioc';
 import { AuthStore } from '@/stores/auth';
 import { DashboardStore } from '@/stores/dashboard';
 import { SiteSettingsStore } from '@/stores/site-settings';

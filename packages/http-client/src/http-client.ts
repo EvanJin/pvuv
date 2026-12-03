@@ -32,7 +32,7 @@ import { AxiosTransport, type Transport } from './transport';
  *
  * 参考实现(cashloan_rn)用 inversify 的属性注入。本包**刻意不带任何 DI 装饰器**,
  * 理由见 {@link HttpClientConfig} 的类注释(本仓有两套 DI,且 frontend 的
- * `@pvuv/ioc` 尚未接线)。三个协作者都有默认值,所以既能 `new HttpClient()` 直接用,
+ * `@uvmeter/ioc` 尚未接线)。三个协作者都有默认值,所以既能 `new HttpClient()` 直接用,
  * 也能被任意容器绑定。
  */
 export class HttpClient {

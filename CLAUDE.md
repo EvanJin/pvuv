@@ -1,13 +1,16 @@
-# Uvmeter（仓库 pvuv）
+# Uvmeter
+
+代码、包、环境变量、Cloudflare 资源名一律用 `uvmeter`（2026-12-03 由 `pvuv` 全量改名；环境变量前缀 `UVMETER_`）。
+只有指向参考项目 pvuv.ai 的地方保留原名。
 
 注重隐私的网站统计 + 无效流量识别 + AdSense 防护。功能参考 [qiayue/pvuv.ai](https://github.com/qiayue/pvuv.ai)，但**公开页不得使用 pvuv.ai 的名字与域名**（那是原作者在运营的真实产品）。
 
 - 选型与约束：`docs/adr/0001-rust-stack.md`
-- 结构：`crates/pvuv-core`（边缘与源站共用，可编译到 wasm）· `crates/pvuv-edge`（Cloudflare Worker，workers-rs）· `crates/pvuv-server`（axum 源站，二进制 `pvuv`）· `frontend/`（TanStack Start 控制台 + 落地页）· `packages/`（`@pvuv/ioc`、`@pvuv/http-client` 自 meme 仓移植；`@pvuv/sdk` 是自研采集脚本 insight.js，由边缘 Worker 作静态资源托管，上报字段与 `pvuv-core` 的 `IngestEvent` 一一对应）
+- 结构：`crates/uvmeter-core`（边缘与源站共用，可编译到 wasm）· `crates/uvmeter-edge`（Cloudflare Worker，workers-rs）· `crates/uvmeter-server`（axum 源站，二进制 `uvmeter`）· `frontend/`（TanStack Start 控制台 + 落地页）· `packages/`（`@uvmeter/ioc`、`@uvmeter/http-client` 自 meme 仓移植；`@uvmeter/sdk` 是自研采集脚本 insight.js，由边缘 Worker 作静态资源托管，上报字段与 `uvmeter-core` 的 `IngestEvent` 一一对应）
 - 本地开发：`make up`（compose 全栈，见 `Makefile` 与 `docker/docker-compose.yml`）；门禁 `make lint`（clippy 含 wasm、ast-grep、biome、tsc）
 - 线上：backend → Railway，数据库 → Supabase（session 模式连接串），前端与边缘 → Cloudflare Workers。一次性准备、环境变量、发版顺序与回滚见 `DEPLOY.md`；
   发版照 meme：只在 `release/*` 分支上，`make release-backend VERSION=x.y.z` → `make deploy-edge` → `make deploy-frontend`
-- 前端（照 meme）：`src/routes/*` 只做路由并委托 `src/pages/<Page>/index.tsx`；数据走 `repositories/*`（拼 path + zod schema）→ `stores/*`（MobX，经 `@pvuv/ioc` 构造注入，`RootStore` 装配）；
+- 前端（照 meme）：`src/routes/*` 只做路由并委托 `src/pages/<Page>/index.tsx`；数据走 `repositories/*`（拼 path + zod schema）→ `stores/*`（MobX，经 `@uvmeter/ioc` 构造注入，`RootStore` 装配）；
   控制台外壳在 `src/layouts/ConsoleLayout`（登录守卫在 `_console` 路由的 `beforeLoad`）；令牌在 `frontend/tailwind.css` 的 `@theme`（与设计稿 Kit 同名）；
   `worker.ts` 负责 `/api` 同源转发、SPA 外壳与 robots / sitemap / llms.txt；只有 `/` 预渲染
 
@@ -31,7 +34,7 @@
 - **判定色保留给数据**（dataviz 按深色底 `#161B22` 校验通过）：clean `#4C8DFF` · suspect `#C98A2B` · bot `#E0567C` · crawler `#9277E6`。
 - 口径：所有数字只算 `verdict = clean` 的 pageview，被排除的单独展示。
 - 尚未实现的能力（广告防护、每日群体分析）在界面上标 SOON，不承诺版本。
-- 看板「Traffic quality」下方三栏（2026-12-03）：爬虫按名字（`pvuv-core` 的 `CrawlerCatalog`）· 被判原因（`BotFlags` 各位）· 来源网络（ASN）；bot 不给名字。
+- 看板「Traffic quality」下方三栏（2026-12-03）：爬虫按名字（`uvmeter-core` 的 `CrawlerCatalog`）· 被判原因（`BotFlags` 各位）· 来源网络（ASN）；bot 不给名字。
 
 ### 设计稿里已被后来的决定取代的内容
 

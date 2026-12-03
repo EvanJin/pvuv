@@ -1,5 +1,5 @@
-import { HttpClient, RequestState } from '@pvuv/http-client';
-import { inject, injectable } from '@pvuv/ioc';
+import { HttpClient, RequestState } from '@uvmeter/http-client';
+import { inject, injectable } from '@uvmeter/ioc';
 import { makeAutoObservable, runInAction } from 'mobx';
 import type { Site } from '@/repositories/sites/schema';
 import { SitesRepository } from '@/repositories/sites/sites.repository';

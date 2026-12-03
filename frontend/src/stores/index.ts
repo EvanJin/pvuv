@@ -1,5 +1,5 @@
-import { HttpClient } from '@pvuv/http-client';
-import { Ioc } from '@pvuv/ioc';
+import { HttpClient } from '@uvmeter/http-client';
+import { Ioc } from '@uvmeter/ioc';
 import { createContext, useContext } from 'react';
 import { Http } from '@/core/http-client';
 import { RootStore } from '@/stores/root-store';

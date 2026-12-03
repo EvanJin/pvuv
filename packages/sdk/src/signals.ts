@@ -3,7 +3,7 @@ import type { ClientSignals } from './wire';
 /**
  * 前端真实性信号的采集。只记「有没有」，不记原始值、不做指纹，也不弹任何权限框。
  *
- * 每个信号对应边缘打分器（`pvuv-core` 的 `Scorer`）里的一个位：webdriver 与 automation_globals、honeypot 是硬信号，
+ * 每个信号对应边缘打分器（`uvmeter-core` 的 `Scorer`）里的一个位：webdriver 与 automation_globals、honeypot 是硬信号，
  * 命中直接判 bot；device_mismatch 加权；interacted 是信任减分。
  */
 export class SignalCollector {

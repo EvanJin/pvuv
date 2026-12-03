@@ -1,5 +1,5 @@
-import { HttpClient, type HttpResponse } from '@pvuv/http-client';
-import { inject, injectable } from '@pvuv/ioc';
+import { HttpClient, type HttpResponse } from '@uvmeter/http-client';
+import { inject, injectable } from '@uvmeter/ioc';
 import { LogoutSchema, type Session, SessionSchema } from '@/repositories/auth/schema';
 import { BaseRepository } from '@/repositories/base.repository';
 

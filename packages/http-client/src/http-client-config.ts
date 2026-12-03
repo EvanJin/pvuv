@@ -9,9 +9,9 @@ import type { HttpResponse } from './domain/response';
  *
  * **本包不带任何 DI 装饰器**,这是相对参考实现(cashloan_rn 用 inversify 的
  * `@injectable` + 属性注入)的**刻意偏离**。原因:
- * - 本仓有两套 DI(backend 是 `@pvuv/framework` 的自研装饰器,frontend 侧是
- *   `@pvuv/ioc` 的 inversify),把包钉死在其中一套上,另一套就用不了;
- * - `@pvuv/ioc` 在 frontend 目前**尚未接线**,现在引入会让这个包在容器建好之前
+ * - 本仓有两套 DI(backend 是 `@uvmeter/framework` 的自研装饰器,frontend 侧是
+ *   `@uvmeter/ioc` 的 inversify),把包钉死在其中一套上,另一套就用不了;
+ * - `@uvmeter/ioc` 在 frontend 目前**尚未接线**,现在引入会让这个包在容器建好之前
  *   无法使用。
  *
  * 改成普通类 + 构造函数注入(带默认值)后,三种用法都成立:
@@ -103,7 +103,7 @@ export class HttpClientConfig {
    * 要不要给请求加签(2026-11-09 起,前端 → 后端的接口参数签名)。基类不签。
    *
    * 为 true 时 `HttpClient` 会先把 multipart 的 `FormData` 物化成字节(这样签名覆盖的就是实际发出的请求体),
-   * 再调 {@link signatureHeaders}。签名规则本身是站点的事(frontend 用 `@pvuv/request-signature`),本包不认识。
+   * 再调 {@link signatureHeaders}。签名规则本身是站点的事(frontend 用 `@uvmeter/request-signature`),本包不认识。
    */
   get signsRequests(): boolean {
     return false;

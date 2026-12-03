@@ -1,4 +1,4 @@
-import { AxiosTransport, HttpClient, NoSessionRecovery, RequestQueue } from '@pvuv/http-client';
+import { AxiosTransport, HttpClient, NoSessionRecovery, RequestQueue } from '@uvmeter/http-client';
 import { FrontendHttpClientConfig } from '@/core/http-client/frontend.config';
 import { SessionExpiry } from '@/core/http-client/session-expiry';
 

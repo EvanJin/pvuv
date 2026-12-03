@@ -1,10 +1,10 @@
-import { HttpClientConfig, type HttpResponse } from '@pvuv/http-client';
+import { HttpClientConfig, type HttpResponse } from '@uvmeter/http-client';
 
 /**
  * 本站连后端的配置（照 meme 的 `FrontendHttpClientConfig`，只覆盖与本站有关的项）。
  *
  * - `baseURL` 是同源相对路径 `/api`：生产由 `worker.ts` 原样转发到 Railway 上的 backend，dev 由 Vite 代理转发。
- *   同源是登录态能用的前提：会话在 backend 种的 HttpOnly cookie（`pv_session`，SameSite=Lax、无 Domain）里。
+ *   同源是登录态能用的前提：会话在 backend 种的 HttpOnly cookie（`uvmeter_session`，SameSite=Lax、无 Domain）里。
  * - 不加 `Authorization`：浏览器自动带 cookie，前端读不到也不需要读令牌。
  * - 超时 15 秒：人在屏幕前等着，早点失败给出重试入口，比挂满 30 秒好。
  */

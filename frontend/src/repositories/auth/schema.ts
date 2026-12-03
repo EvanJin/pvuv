@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * auth 接口的响应形状（snake_case，与 `crates/pvuv-server/src/modules/auth/domain.rs` 一一对应）。
+ * auth 接口的响应形状（snake_case，与 `crates/uvmeter-server/src/modules/auth/domain.rs` 一一对应）。
  */
 export const UserSchema = z.object({
   user_id: z.string(),
@@ -16,7 +16,7 @@ export type Session = z.infer<typeof SessionSchema>;
 
 export const LogoutSchema = z.object({ logged_out: z.boolean() });
 
-/** 登录域的业务码（`crates/pvuv-server/src/modules/auth/error.rs`）。401 是「没登录」，不是失败。 */
+/** 登录域的业务码（`crates/uvmeter-server/src/modules/auth/error.rs`）。401 是「没登录」，不是失败。 */
 export class AuthErrorCode {
   static readonly NOT_SIGNED_IN = 401;
   static readonly REDIRECT_INVALID = 40001;

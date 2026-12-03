@@ -1,5 +1,5 @@
-import { HttpClient } from '@pvuv/http-client';
-import { inject, injectable } from '@pvuv/ioc';
+import { HttpClient } from '@uvmeter/http-client';
+import { inject, injectable } from '@uvmeter/ioc';
 import { makeAutoObservable, runInAction } from 'mobx';
 import { SessionExpiry } from '@/core/http-client/session-expiry';
 import { AuthRepository } from '@/repositories/auth/auth.repository';

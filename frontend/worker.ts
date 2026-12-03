@@ -37,9 +37,28 @@ class FrontWorker {
     const asset = await env.ASSETS.fetch(request);
     if (asset.status !== 404) return asset;
 
-    const shell = await env.ASSETS.fetch(new Request(new URL('/_shell.html', url), request));
+    const shell = await FrontWorker.shell(url, env);
+    // 外壳缺失时 shell() 给的是 500，原样返回，不能被下面改写成 200 / 404
+    if (shell.status !== 200) return shell;
     const status = FrontWorker.APP_ROUTE.test(url.pathname) ? 200 : 404;
     return new Response(shell.body, { status, headers: shell.headers });
+  }
+
+  /**
+   * 取 SPA 外壳（构建产物 `_shell.html`）。
+   *
+   * - 必须用 `/_shell` 取：`wrangler.json` 的 `html_handling: "drop-trailing-slash"` 会把 `/_shell.html` 307 到 `/_shell`，
+   *   之前就是把这个 307（空正文 + `Location`）当成 200 发了出去，控制台各页白屏（2026-12-03 线上首发）；
+   * - 新建一个干净的 GET：不带原请求的方法与条件头（`If-None-Match` 等），否则可能拿到 304 空正文；
+   * - 拿不到 200 就直接报错，不再把空页面当成功页发出去。
+   */
+  private static async shell(url: URL, env: Env): Promise<Response> {
+    const shell = await env.ASSETS.fetch(new Request(new URL('/_shell', url)));
+    if (shell.status !== 200) {
+      console.error('spa shell unavailable', { status: shell.status, location: shell.headers.get('location') });
+      return new Response('SPA shell missing from static assets', { status: 500 });
+    }
+    return shell;
   }
 
   private static forward(request: Request, url: URL, env: Env): Promise<Response> | Response {

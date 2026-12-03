@@ -5,7 +5,7 @@ use crate::modules::auth::domain::User;
 use crate::modules::site::service::SiteService;
 use crate::modules::stats::breakdown::BreakdownAssembler;
 use crate::modules::stats::domain::{DailyPoint, ExclusionBreakdown, Overview, PageRow, QualityRow, SourceRow, StatsQuery};
-use crate::modules::stats::repository::StatsRepository;
+use crate::modules::stats::stats_repository::StatsRepository;
 
 /// 看板查询服务：先校验站点归属（经 `SiteService`，归属规则只在站点域定义一次），再算时间窗查询。
 #[derive(Debug, Clone)]

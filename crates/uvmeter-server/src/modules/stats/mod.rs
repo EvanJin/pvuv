@@ -3,8 +3,8 @@
 pub mod breakdown;
 pub mod controller;
 pub mod domain;
-pub mod repository;
 pub mod service;
+pub mod stats_repository;
 
 use axum::Router;
 use axum::routing::get;

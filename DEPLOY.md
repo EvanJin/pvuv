@@ -26,7 +26,7 @@
    ```
    postgresql://postgres.<project-ref>:<密码>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
    ```
-   - **不要用 Transaction pooler（6543）**：它不支持预处理语句，sqlx 会报错。
+   - **不要用 Transaction pooler（6543）**：它不支持预处理语句，SeaORM（底层 sqlx）会报错。
    - 不用 Direct connection：它只有 IPv6，Railway 出站连不上。
 3. 不需要手动建表：每次 backend 部署前 Railway 会跑 `uvmeter migrate`（建表 + 提前建好当月起三个月的事件分区）。
 
@@ -85,7 +85,7 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
 | `UVMETER_CLOUDFLARE__API_TOKEN` | 上面建的 Token | 密钥 |
 | `UVMETER_CLOUDFLARE__QUEUE_ID` | `38f7ae94dc134c41bfaa0b6efa962cf3`（uvmeter-ingest，2026-12-03 改名重建） | 不是队列名 |
 | `UVMETER_CLOUDFLARE__SITE_CONFIG_KV_ID` | `5e0457eea5ec4c61a3c1e1ed84d786df`（uvmeter_site_config） | 须与边缘 wrangler.toml 的 KV id 一致 |
-| `RUST_LOG` | `info,sqlx=warn` | 可选 |
+| `RUST_LOG` | `info,sqlx=warn,sea_orm=warn,sea_orm_migration=info` | 可选 |
 
 `PORT` 由 Railway 注入，backend 自动读取；`UVMETER_AUTH__COOKIE_SECURE` 缺省就是 `true`，线上不要改。
 

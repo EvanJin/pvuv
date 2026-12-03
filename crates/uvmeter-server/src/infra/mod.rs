@@ -4,3 +4,4 @@ pub mod cloudflare;
 pub mod google;
 pub mod postgres;
 pub mod shutdown;
+pub mod snowflake;

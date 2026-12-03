@@ -1,4 +1,5 @@
 use chrono::NaiveDate;
+use sea_orm::FromQueryResult;
 use serde::{Deserialize, Serialize};
 
 /// 看板查询参数（各统计接口共用）。
@@ -9,7 +10,7 @@ pub struct StatsQuery {
 }
 
 /// 概览。除 `excluded_pageviews` 外都只算判定为 clean 的流量。
-#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+#[derive(Debug, Clone, Serialize, FromQueryResult)]
 pub struct Overview {
     pub pageviews: i64,
     pub visitors: i64,
@@ -21,7 +22,7 @@ pub struct Overview {
 }
 
 /// 按天的趋势点（UTC 日期）。
-#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+#[derive(Debug, Clone, Serialize, FromQueryResult)]
 pub struct DailyPoint {
     pub date: NaiveDate,
     pub pageviews: i64,
@@ -30,7 +31,7 @@ pub struct DailyPoint {
 }
 
 /// Top 页面。
-#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+#[derive(Debug, Clone, Serialize, FromQueryResult)]
 pub struct PageRow {
     pub hostname: String,
     pub path: String,
@@ -39,7 +40,7 @@ pub struct PageRow {
 }
 
 /// 来源：有 utm_source 用它，否则用来源域名，都没有（或站内跳转）记为 `(direct)`。
-#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+#[derive(Debug, Clone, Serialize, FromQueryResult)]
 pub struct SourceRow {
     pub source: String,
     pub pageviews: i64,
@@ -47,7 +48,7 @@ pub struct SourceRow {
 }
 
 /// 流量质量：各判定的浏览量。
-#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+#[derive(Debug, Clone, Serialize, FromQueryResult)]
 pub struct QualityRow {
     pub verdict: String,
     pub pageviews: i64,
@@ -103,14 +104,14 @@ pub struct NetworkRow {
 }
 
 /// 仓储层的原始行：某个 User-Agent 的爬虫浏览量（名次之外的已归并，`user_agent` 为 `None`）。
-#[derive(Debug, Clone, sqlx::FromRow)]
+#[derive(Debug, Clone, FromQueryResult)]
 pub struct CrawlerUaRow {
     pub user_agent: Option<String>,
     pub pageviews: i64,
 }
 
 /// 仓储层的原始行：某个信号位的命中次数。
-#[derive(Debug, Clone, sqlx::FromRow)]
+#[derive(Debug, Clone, FromQueryResult)]
 pub struct SignalCountRow {
     pub bit: i64,
     pub bot_pageviews: i64,
@@ -118,7 +119,7 @@ pub struct SignalCountRow {
 }
 
 /// 仓储层的原始行：某个网络的 bot / suspect 浏览量（`datacenter` 由服务层补）。
-#[derive(Debug, Clone, sqlx::FromRow)]
+#[derive(Debug, Clone, FromQueryResult)]
 pub struct NetworkCountRow {
     pub is_other: bool,
     pub asn: Option<i64>,

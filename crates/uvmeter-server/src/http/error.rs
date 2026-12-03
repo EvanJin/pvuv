@@ -52,8 +52,9 @@ impl ApiError {
     }
 }
 
-impl From<sqlx::Error> for ApiError {
-    fn from(err: sqlx::Error) -> Self {
+/// 数据库错误（如事务提交失败）一律算内部错误，细节只进日志。
+impl From<sea_orm::DbErr> for ApiError {
+    fn from(err: sea_orm::DbErr) -> Self {
         Self::Internal(err.into())
     }
 }

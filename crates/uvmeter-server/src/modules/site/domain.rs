@@ -4,8 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::http::error::ApiError;
 
-/// 站点（线上字段 snake_case）。
-#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+/// 站点（线上字段 snake_case）。库内的雪花 `id` 不出现在接口上，对外只认 `site_id`；
+/// 库里的毫秒时间戳在 `SiteRepository` 转成这里的 `DateTime`，接口上仍是 ISO 字符串（前端契约不变）。
+#[derive(Debug, Clone, Serialize)]
 pub struct Site {
     pub site_id: String,
     pub name: String,
@@ -74,7 +75,11 @@ impl SiteInput {
         // 允许 localhost：本地联调 SDK 时页面就在 localhost 上
         let looks_like_host = host.contains('.') || host == "localhost";
         if host.is_empty() || host.len() > Self::MAX_DOMAIN_LEN || !valid_chars || !looks_like_host {
-            return Err(ApiError::Invalid(format!("\"{}\" is not a valid domain.", raw.trim())));
+            // 文案照设计稿 03d：说清是哪一行、正确的长什么样（前端原样显示在 Domains 下面）
+            return Err(ApiError::Invalid(format!(
+                "\"{}\" isn't a domain. Use a hostname like example.com — no spaces.",
+                raw.trim()
+            )));
         }
         Ok(host.to_owned())
     }

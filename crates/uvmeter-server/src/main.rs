@@ -5,8 +5,10 @@
 mod app;
 mod cli;
 mod config;
+mod entity;
 mod http;
 mod infra;
+mod migration;
 mod modules;
 
 /// 进程入口（框架要求的函数形态），全部逻辑委托给 [`app::App`]。

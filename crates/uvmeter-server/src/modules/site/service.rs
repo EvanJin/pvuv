@@ -5,7 +5,7 @@ use crate::modules::auth::domain::User;
 use crate::modules::site::domain::{Site, SiteIdGenerator, SiteInput};
 use crate::modules::site::edge_publisher::SiteEdgePublisher;
 use crate::modules::site::error::SiteError;
-use crate::modules::site::repository::SiteRepository;
+use crate::modules::site::site_repository::SiteRepository;
 
 /// 站点业务：增删改查 + 边缘同步。
 ///
@@ -26,25 +26,25 @@ impl SiteService {
     }
 
     pub async fn list(&self, user: &User) -> Result<Vec<Site>, ApiError> {
-        Ok(self.repo.list_owned(&user.user_id).await?)
+        Ok(self.repo.list_owned(user.user_id.0).await?)
     }
 
-    /// 取当前账号名下的站点；不存在或不属于他都回 404。统计等其他模块也经它做归属校验。
+    /// 取当前账号名下的站点；不存在、不属于他或已删除都回 404。统计等其他模块也经它做归属校验。
     pub async fn require_owned(&self, user: &User, site_id: &str) -> Result<Site, ApiError> {
         self.repo
-            .find_owned(site_id, &user.user_id)
+            .find_owned(site_id, user.user_id.0)
             .await?
             .ok_or_else(|| SiteError::NotFound.into())
     }
 
     pub async fn create(&self, user: &User, input: SiteInput) -> Result<Site, ApiError> {
         let input = input.normalized()?;
-        let mut tx = self.repo.begin().await?;
+        let tx = self.repo.begin().await?;
         let mut created = None;
         for _ in 0..Self::ID_ATTEMPTS {
             created = self
                 .repo
-                .insert(&mut tx, &SiteIdGenerator::generate(), &user.user_id, &input)
+                .insert(&tx, &SiteIdGenerator::generate(), user.user_id.0, &input)
                 .await?;
             if created.is_some() {
                 break;
@@ -58,10 +58,10 @@ impl SiteService {
 
     pub async fn update(&self, user: &User, site_id: &str, input: SiteInput) -> Result<Site, ApiError> {
         let input = input.normalized()?;
-        let mut tx = self.repo.begin().await?;
+        let tx = self.repo.begin().await?;
         let site = self
             .repo
-            .update(&mut tx, site_id, &user.user_id, &input)
+            .update(&tx, site_id, user.user_id.0, &input)
             .await?
             .ok_or(SiteError::NotFound)?;
         self.publish(&site).await?;
@@ -69,9 +69,10 @@ impl SiteService {
         Ok(site)
     }
 
+    /// 删除站点：库里软删除（不做物理删除），边缘 KV 里移除，采集即停。
     pub async fn delete(&self, user: &User, site_id: &str) -> Result<(), ApiError> {
-        let mut tx = self.repo.begin().await?;
-        if !self.repo.delete(&mut tx, site_id, &user.user_id).await? {
+        let tx = self.repo.begin().await?;
+        if !self.repo.delete(&tx, site_id, user.user_id.0).await? {
             return Err(SiteError::NotFound.into());
         }
         if let Err(err) = self.edge.remove(site_id).await {

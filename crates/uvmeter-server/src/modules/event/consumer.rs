@@ -3,12 +3,12 @@ use std::time::Duration;
 use tracing::{error, info, warn};
 
 use crate::modules::event::event_row::EventRow;
-use crate::modules::event::repository::EventStore;
+use crate::modules::event::event_repository::EventStore;
 use crate::modules::event::source::{EventSource, SourcedEvent};
 
 /// 消费循环：取一批 → 转行 → 写库 → 确认。
 ///
-/// 语义是「至少一次」：写库成功后 ack 之前崩溃，消息会重投，靠 `(event_id, ts)` 主键去重变成恰好一次落库。
+/// 语义是「至少一次」：写库成功后 ack 之前崩溃，消息会重投，靠 `(event_id, ts)` 唯一约束去重变成恰好一次落库。
 /// 因此进程可以在任意 await 点被取消（停机时直接 drop 本 future 即可）。
 pub struct EventConsumer<S, R> {
     source: S,

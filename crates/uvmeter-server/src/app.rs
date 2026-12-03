@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use anyhow::Context;
 use clap::Parser;
-use sqlx::PgPool;
+use sea_orm::DatabaseConnection;
 use tracing_subscriber::EnvFilter;
 
 use crate::cli::{Cli, Command};
@@ -17,35 +17,40 @@ use crate::infra::cloudflare::queue_pull::QueuePullClient;
 use crate::infra::google::GoogleOAuthClient;
 use crate::infra::postgres::PostgresDatabase;
 use crate::infra::shutdown::ShutdownSignal;
-use crate::modules::auth::repository::{SessionRepository, UserRepository};
+use crate::infra::snowflake::SnowflakeGenerator;
 use crate::modules::auth::service::AuthService;
 use crate::modules::auth::session_cookie::SessionCookie;
+use crate::modules::auth::session_repository::SessionRepository;
+use crate::modules::auth::user_repository::UserRepository;
 use crate::modules::event::consumer::EventConsumer;
+use crate::modules::event::event_repository::PgEventStore;
 use crate::modules::event::partition::EventPartitionMaintainer;
-use crate::modules::event::repository::PgEventStore;
 use crate::modules::event::source::{CfQueueSource, FileSource};
 use crate::modules::site::edge_publisher::SiteEdgePublisher;
-use crate::modules::site::repository::SiteRepository;
 use crate::modules::site::service::SiteService;
-use crate::modules::stats::repository::StatsRepository;
+use crate::modules::site::site_repository::SiteRepository;
 use crate::modules::stats::service::StatsService;
+use crate::modules::stats::stats_repository::StatsRepository;
 
 /// 组装根：读配置、建连接、按子命令启动对应角色。所有依赖在这里手动注入，不用容器。
 pub struct App {
     config: AppConfig,
-    pool: PgPool,
+    db: DatabaseConnection,
+    /// 整个进程共用一个发号器（克隆共享状态），`serve` 与 `consume` 同进程时也不会发出重复 ID。
+    ids: SnowflakeGenerator,
 }
 
 impl App {
-    /// 未设置 `RUST_LOG` 时的默认日志级别；sqlx 每条语句都会打 info，压到 warn。
-    const DEFAULT_LOG_FILTER: &'static str = "info,sqlx=warn";
+    /// 未设置 `RUST_LOG` 时的默认日志级别。SeaORM / sqlx 的语句日志已在连接上关掉，这里再压一道防漏。
+    const DEFAULT_LOG_FILTER: &'static str = "info,sqlx=warn,sea_orm=warn,sea_orm_migration=info";
 
     pub async fn run() -> anyhow::Result<()> {
         let cli = Cli::parse();
         Self::init_tracing();
         let config = AppConfig::load(&cli.config)?;
-        let pool = PostgresDatabase::connect(&config.postgres).await?;
-        let app = Self { config, pool };
+        let db = PostgresDatabase::connect(&config.postgres).await?;
+        let ids = SnowflakeGenerator::for_this_machine()?;
+        let app = Self { config, db, ids };
 
         match cli.command {
             Command::Migrate => app.migrate().await,
@@ -65,8 +70,8 @@ impl App {
     }
 
     async fn migrate(&self) -> anyhow::Result<()> {
-        PostgresDatabase::migrate(&self.pool).await?;
-        EventPartitionMaintainer::new(self.pool.clone()).ensure().await
+        PostgresDatabase::migrate(&self.db).await?;
+        EventPartitionMaintainer::new(self.db.clone()).ensure().await
     }
 
     async fn serve(&self) -> anyhow::Result<()> {
@@ -80,14 +85,17 @@ impl App {
         let google = self.config.google.as_ref().map(GoogleOAuthClient::new).transpose()?;
         let auth = AuthService::new(
             google,
-            UserRepository::new(self.pool.clone()),
-            SessionRepository::new(self.pool.clone()),
+            UserRepository::new(self.db.clone(), self.ids.clone()),
+            SessionRepository::new(self.db.clone(), self.ids.clone()),
             auth_config,
         );
-        let sites = SiteService::new(SiteRepository::new(self.pool.clone()), self.site_edge_publisher()?);
-        let stats = StatsService::new(sites.clone(), StatsRepository::new(self.pool.clone()));
+        let sites = SiteService::new(
+            SiteRepository::new(self.db.clone(), self.ids.clone()),
+            self.site_edge_publisher()?,
+        );
+        let stats = StatsService::new(sites.clone(), StatsRepository::new(self.db.clone()));
         Ok(AppState {
-            health: HealthProbe::new(self.pool.clone()),
+            health: HealthProbe::new(self.db.clone()),
             auth,
             session_cookie: SessionCookie::new(auth_config.cookie_secure, auth_config.session_days),
             sites,
@@ -109,12 +117,12 @@ impl App {
 
     /// 消费角色。启动时先确保分区存在，之后后台定期巡检。
     async fn consume(&self, from_file: Option<&Path>) -> anyhow::Result<()> {
-        let maintainer = EventPartitionMaintainer::new(self.pool.clone());
+        let maintainer = EventPartitionMaintainer::new(self.db.clone());
         maintainer.ensure().await?;
         maintainer.spawn_periodic();
 
         let consume = &self.config.consume;
-        let store = PgEventStore::new(self.pool.clone());
+        let store = PgEventStore::new(self.db.clone(), self.ids.clone());
         let backoff = Duration::from_millis(consume.idle_backoff_ms);
 
         // 文件源读完即退出，不需要等退出信号。

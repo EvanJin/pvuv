@@ -4,8 +4,8 @@ pub mod controller;
 pub mod domain;
 pub mod edge_publisher;
 pub mod error;
-pub mod repository;
 pub mod service;
+pub mod site_repository;
 
 use axum::Router;
 use axum::routing::get;

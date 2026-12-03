@@ -1,11 +1,11 @@
 # Uvmeter backend 生产镜像（Railway 按它构建，见仓库根的 railway.json）。
 #
-# 构建上下文是仓库根（要带上 crates/ 与 migrations/）：
+# 构建上下文是仓库根（要带上 Cargo.toml / Cargo.lock 与 crates/）：
 #   docker build -f crates/uvmeter-server/Dockerfile .      （或 make backend-image）
 #
 # 三阶段（cargo-chef）：依赖层只在 Cargo.toml / Cargo.lock 变化时重编，改业务代码只重编本仓的 crate。
 # 运行镜像是 distroless（只有 glibc 与 CA 证书，没有 shell），里面只有一个二进制 /app/uvmeter。
-# 迁移脚本在编译期由 sqlx::migrate! 打包进二进制，运行时不需要 migrations/ 目录。
+# 迁移是 Rust 代码（crates/uvmeter-server/src/migration，sea-orm-migration），编进二进制，运行时不依赖任何文件。
 
 # ---------- plan：算出依赖清单 ----------
 FROM lukemathwalker/cargo-chef:latest-rust-1-bookworm AS chef
@@ -22,7 +22,6 @@ COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json -p uvmeter-server
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
-COPY migrations migrations
 RUN cargo build --release -p uvmeter-server --bin uvmeter
 
 # ---------- runtime ----------
@@ -33,7 +32,7 @@ COPY --from=build /app/target/release/uvmeter /app/uvmeter
 
 # Railway 会注入 PORT，AppConfig 读它（UVMETER_SERVER__LISTEN 优先）；这里给不注入时的缺省，与 dev 一致。
 ENV PORT=15200
-ENV RUST_LOG=info,sqlx=warn
+ENV RUST_LOG=info,sqlx=warn,sea_orm=warn,sea_orm_migration=info
 EXPOSE 15200
 
 # 缺省角色 all：serve + consume（含分区巡检）同一个进程，单实例部署。量大时拆成两个 Railway 服务，各自覆盖启动命令。

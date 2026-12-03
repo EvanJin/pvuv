@@ -34,7 +34,7 @@ pub struct ServerConfig {
 #[derive(Debug, Clone, Deserialize)]
 pub struct PostgresConfig {
     /// 线上是 Supabase：必须用 **session 模式**的连接串（pooler 的 5432 端口或直连），
-    /// transaction 模式（6543）不支持 sqlx 依赖的预处理语句。
+    /// transaction 模式（6543）不支持 SeaORM（底层 sqlx）依赖的预处理语句。
     pub url: String,
     #[serde(default = "PostgresConfig::default_max_connections")]
     pub max_connections: u32,

@@ -22,7 +22,7 @@
 | 共享核心 | **`uvmeter-core` crate**（可编译到 wasm，不依赖 IO 和 tokio） | 放上报格式定义、`BotFlags`、`Verdict`、打分器、ASN 与爬虫分类、URL/UTM 解析。边缘和源站共用同一份。 |
 | 边缘 → 源站 | **Cloudflare Queues + HTTP pull consumer** | 和参考实现一样用 Queue 削峰。区别是改由源站主动拉取并 ack：源站宕机或发版时，事件留在队列保留期内，不会丢。不需要给源站开公网入口。 |
 | 源站 Web 框架 | **axum 0.8** + tokio 1.x + tower-http 0.7 | 由 tokio 团队维护，用的是 tower 中间件生态，是社区主流。handler 可以写成结构体的关联函数，满足「不写自由函数」的规范。 |
-| 存储 | **PostgreSQL** + **sqlx 0.9**（不上 ORM） | 站点、令牌等业务数据和事件原始表都放在 PostgreSQL。<br>· 事件表用原生按月分区（`PARTITION BY RANGE (ts)`），分区由源站提前创建<br>· 保留期清理直接 DROP 整个月的分区<br>· 统计查询都是手写聚合 SQL，ORM 帮不上什么忙 |
+| 存储 | **PostgreSQL** + **sqlx 0.9**（不上 ORM）。**2026-12-03 起数据访问改为 SeaORM 2.0，见 [ADR 0002](0002-seaorm.md)**；PostgreSQL 与按月分区不变 | 站点、令牌等业务数据和事件原始表都放在 PostgreSQL。<br>· 事件表用原生按月分区（`PARTITION BY RANGE (ts)`），分区由源站提前创建<br>· 保留期清理直接 DROP 整个月的分区<br>· 统计查询都是手写聚合 SQL，ORM 帮不上什么忙 |
 | KV 同步 | **reqwest 0.13** 调 Cloudflare REST API（与队列拉取共用 `CloudflareApiClient`） | 站点配置变更和批量分析的改判结果，写回边缘 KV，形成 `/v` 闭环（和参考实现一致）。 |
 | 进程形态 | 单个二进制 `uvmeter`，用 **clap 4** 子命令 `serve` / `consume` / `migrate` / `all` | 小规模部署跑 `all` 一个进程即可；量大时各角色各自扩缩容。迁移单独作为发版步骤执行，不在服务启动时自动跑。 |
 | 配置 | **config 0.15**（TOML + `UVMETER_*` 环境变量覆盖） | 对齐参考实现的 `config.example.toml` / `config.local.toml` 私有调参模式。没选 figment，它从 2024 年起就没再更新。 |
@@ -62,7 +62,7 @@
 2. **utoipa 的 `#[utoipa::path]` 不能用在 impl 方法上**：这个宏会在函数旁边生成 trait impl，放进 `impl` 块里就编不过。接 OpenAPI 时在 `http/openapi.rs` 里用 builder 集中登记路径，不要为了用这个宏把 handler 改回自由函数。
 3. **队列 pull 返回的消息体**：文档说 json 类型的消息会 base64 编码，但文档示例给的是明文。消费端先按 base64 解，失败再按原文处理（`PulledMessage::payload`）。
 4. **队列消息契约 `QueuedEvent.schema_version`**：消费端遇到比自己新的版本时，拒绝且不 ack。因此发版顺序必须是：先发源站，再发边缘。
-5. **sqlx 0.9 的动态 SQL** 必须包一层 `AssertSqlSafe`。目前只有分区 DDL 用到，它的表名和边界都由日期生成，不含外部输入。
+5. ~~**sqlx 0.9 的动态 SQL** 必须包一层 `AssertSqlSafe`。~~ 已被 [ADR 0002](0002-seaorm.md) 取代：不再手写 SQL，分区 DDL 也走 sea-query 构造器。
 
 ## 目录结构
 
@@ -71,7 +71,7 @@ Cargo.toml                 # workspace，edition 2024
 crates/uvmeter-core/          # wire/、score/、classify/、page/（可编译到 wasm）
 crates/uvmeter-edge/          # workers-rs：POST /in → 校验 + Origin 白名单 + cf 补全 + IP HMAC + 实时打分 → Queue
 crates/uvmeter-server/        # 二进制 uvmeter：app.rs（组装根）、cli.rs、config.rs、infra/、http/、modules/{event,site,stats}
-migrations/postgres/       # sites、按月分区的 events
+crates/uvmeter-server/src/{entity,migration}/   # SeaORM 实体与迁移（ADR 0002；原 migrations/postgres/ 已删除）
 fixtures/                  # 本地消费用的 QueuedEvent jsonl
 docker-compose.yml         # 本地 PostgreSQL（端口 54329）
 sgconfig.yml + rules/      # ast-grep 门禁

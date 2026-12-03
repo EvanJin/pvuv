@@ -1,6 +1,6 @@
 use axum::extract::State;
+use sea_orm::DatabaseConnection;
 use serde::Serialize;
-use sqlx::PgPool;
 
 use crate::http::envelope::ApiOk;
 use crate::http::state::AppState;
@@ -8,7 +8,7 @@ use crate::http::state::AppState;
 /// 健康检查：进程在跑 + 数据库连得上。
 #[derive(Debug, Clone)]
 pub struct HealthProbe {
-    pool: PgPool,
+    db: DatabaseConnection,
 }
 
 /// 健康检查响应。`db = false` 表示进程活着但连不上库（`make health` 看的就是它）。
@@ -22,12 +22,12 @@ pub struct HealthView {
 pub struct HealthController;
 
 impl HealthProbe {
-    pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+    pub fn new(db: DatabaseConnection) -> Self {
+        Self { db }
     }
 
     pub async fn check(&self) -> HealthView {
-        let db = sqlx::query("SELECT 1").execute(&self.pool).await.is_ok();
+        let db = self.db.ping().await.is_ok();
         HealthView { status: "ok", db }
     }
 }

@@ -6,8 +6,9 @@ use crate::http::error::ApiError;
 use crate::infra::google::GoogleOAuthClient;
 use crate::modules::auth::domain::{GoogleLoginRequest, User};
 use crate::modules::auth::error::AuthError;
-use crate::modules::auth::repository::{SessionRepository, UserRepository};
+use crate::modules::auth::session_repository::SessionRepository;
 use crate::modules::auth::session_token::SessionToken;
+use crate::modules::auth::user_repository::UserRepository;
 
 /// 登录业务：Google 换码 → 校验 → 建号/更新 → 开会话。
 #[derive(Debug, Clone)]
@@ -59,10 +60,16 @@ impl AuthService {
             return Err(AuthError::EmailNotAllowed.into());
         }
 
-        let user = self.users.upsert_google(&claims).await?;
+        let user = self
+            .users
+            .upsert_google(&claims)
+            .await?
+            .ok_or(AuthError::AccountDeleted)?;
         let (raw, hash) = SessionToken::generate();
         let expires_at = Utc::now() + Duration::days(self.session_days);
-        self.sessions.create(&hash, &user.user_id, expires_at).await?;
+        self.sessions
+            .create(&hash, user.user_id.0, expires_at.timestamp_millis())
+            .await?;
         Ok((user, raw))
     }
 
@@ -71,9 +78,9 @@ impl AuthService {
         Ok(self.sessions.find_user(&SessionToken::hash(raw)).await?)
     }
 
-    /// 登出：删会话。幂等，会话不存在也算成功。
+    /// 登出：软删除会话（不做物理删除）。幂等，会话不存在也算成功。
     pub async fn logout(&self, raw: &str) -> Result<(), ApiError> {
-        Ok(self.sessions.delete(&SessionToken::hash(raw)).await?)
+        Ok(self.sessions.revoke(&SessionToken::hash(raw)).await?)
     }
 
     fn is_allowed(&self, email: &str) -> bool {

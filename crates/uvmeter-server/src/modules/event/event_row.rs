@@ -3,7 +3,7 @@ use uvmeter_core::page::page_url::PageUrl;
 use uvmeter_core::wire::queued_event::QueuedEvent;
 use serde_json::Value;
 
-/// `events` 表的一行。由队列消息展开而来：URL 维度在这里解析，不让边缘和客户端做。
+/// `t_events` 表的一行。由队列消息展开而来：URL 维度在这里解析，不让边缘和客户端做。
 #[derive(Debug, Clone)]
 pub struct EventRow {
     pub event_id: String,

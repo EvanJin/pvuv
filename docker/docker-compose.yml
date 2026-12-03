@@ -72,11 +72,12 @@ services:
       db:
         condition: service_healthy
     volumes:
-      # 挂源码，watchexec 发现改动后重编重启（见 Dockerfile.dev）
+      # 挂源码，watchexec 发现改动后重编重启（见 Dockerfile.dev）。
+      # ⚠️ Cargo.toml / Cargo.lock 是**单文件**挂载：编辑器保存时若是「写新文件再改名」，容器里看到的还是旧 inode，
+      # 会报找不到 Cargo.toml（2026-12-03 实测）。改了这两个文件后 `docker compose restart backend`。
       - ../Cargo.toml:/usr/local/uvmeter/Cargo.toml
       - ../Cargo.lock:/usr/local/uvmeter/Cargo.lock
       - ../crates:/usr/local/uvmeter/crates
-      - ../migrations:/usr/local/uvmeter/migrations
       - ../fixtures:/usr/local/uvmeter/fixtures:ro
       # 编译产物与依赖缓存放命名卷：宿主的 target 是 macOS 产物，盖进 Linux 容器会全量重编，
       # 而且 bind mount 上的增量编译慢得多。依赖变了不需要清卷，cargo 自己会增量处理。

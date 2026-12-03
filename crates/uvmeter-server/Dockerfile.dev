@@ -14,9 +14,9 @@ EXPOSE 15200
 # 改动 → 编译 → 迁移 → 起 serve。
 # - `--poll`：macOS 的 bind mount 收不到 inotify 事件，只能轮询；
 # - `-r`：重启前先停掉上一次的进程；
-# - 只看 crates/ 与 migrations/：target/ 在命名卷里，改它不该触发重编。
-# 迁移每次启动都跑一遍（幂等，已执行的跳过），改了 migrations/*.sql 保存即生效。
+# - 只看 crates/：target/ 在命名卷里，改它不该触发重编；迁移也在 crates/ 里（src/migration，Rust 代码）。
+# 迁移每次启动都跑一遍（幂等，已执行的跳过），新增迁移保存即生效。
 # ⚠️ 命令写成**一个字符串**：watchexec 会把 `--` 之后的参数拼起来交给它自己的 `sh -c`；
 #    再套一层 `sh -c "..."` 的话内层 sh 只拿到 `cargo` 一个词（2026-12-02 实测：cargo 打印帮助后退出）。
-CMD ["watchexec", "--poll", "1s", "-r", "-w", "crates", "-w", "migrations", "-e", "rs,toml,sql", "--", \
+CMD ["watchexec", "--poll", "1s", "-r", "-w", "crates", "-e", "rs,toml", "--", \
      "cargo build -p uvmeter-server && ./target/debug/uvmeter migrate && exec ./target/debug/uvmeter serve"]

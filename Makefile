@@ -98,14 +98,19 @@ refresh: ## 依赖变更后刷新 node_modules 命名卷；之后需 make rebuil
 health: ## 探测 backend 健康（看 body 的 db 字段）
 	curl -sS http://localhost:$(BACKEND_PORT)/api/health && echo
 
-# 本地造数据：把 fixtures/queued-events.jsonl 灌进开发库（走与线上同一条消费代码，主键去重，可重复执行）。
-# 演示站点 Ab3xK9pQ 归属到 OWNER 这个邮箱的账号（需先用这个 Google 账号登录过一次控制台）。
+# 本地造数据：把 fixtures/queued-events.jsonl 灌进开发库（走与线上同一条消费代码，(event_id, ts) 去重，可重复执行）。
+# 演示站点 Ab3xK9pQ 归属到 OWNER 这个邮箱的账号（需先用这个 Google 账号登录过一次控制台）；已软删除的会被恢复。
+# 站点的雪花 id 在 SQL 里按同样的位布局算（见 infra/snowflake.rs：纪元 2026-01-01、时间左移 22 位），
+# 机器号固定 1023、序列 0：只是一条开发数据，与应用发的号撞上需要同一毫秒且机器号哈希恰为 1023，可忽略。
 seed: ## 灌入演示数据；例 make seed OWNER=you@example.com
 	@test -n "$(OWNER)" || { echo "用法: make seed OWNER=<已登录过控制台的邮箱>"; exit 1; }
 	$(COMPOSE) exec -T db psql -v ON_ERROR_STOP=1 -U $(DB_USER) -d $(DB_DATABASE) -c \
-		"INSERT INTO sites (site_id, name, allowed_domains, owner_user_id) \
-		 SELECT 'Ab3xK9pQ', 'Demo', '{example.com}', user_id FROM users WHERE email = '$(OWNER)' \
-		 ON CONFLICT (site_id) DO UPDATE SET owner_user_id = EXCLUDED.owner_user_id"
+		"INSERT INTO t_sites (id, site_id, name, allowed_domains, user_id) \
+		 SELECT (((EXTRACT(EPOCH FROM now()) * 1000)::bigint - 1767225600000) << 22) | (1023 << 12), \
+		        'Ab3xK9pQ', 'Demo', '{example.com}', id \
+		 FROM t_users WHERE lower(email) = lower('$(OWNER)') AND deleted_at = 0 \
+		 ON CONFLICT (site_id) DO UPDATE SET user_id = EXCLUDED.user_id, deleted_at = 0, \
+		   updated_at = (EXTRACT(EPOCH FROM now()) * 1000)::bigint"
 	$(COMPOSE) exec backend ./target/debug/uvmeter consume --from-file fixtures/queued-events.jsonl
 
 # ---- 采集链路联调（真实队列）----

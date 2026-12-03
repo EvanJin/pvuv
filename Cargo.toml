@@ -32,7 +32,12 @@ axum-extra = { version = "0.12", features = ["cookie"] }
 cookie = "0.18"
 rand = "0.10"
 tower-http = { version = "0.7", features = ["trace", "cors"] }
-sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "migrate", "macros", "chrono", "json"] }
+# 数据库访问一律经 SeaORM（2026-12-03 用户决定，取代原先的手写 sqlx，见 docs/adr/0002-seaorm.md）。
+# 2.0 底层就是 sqlx 0.9；关掉默认特性只留 Postgres + tokio + rustls，类型映射要 chrono（事件 ts、分区边界）/ json（props），
+# TEXT[]（站点域名白名单）靠 sqlx-postgres 带上的 postgres-array。主键是雪花 BIGINT，不需要 uuid。
+sea-orm = { version = "2.0.4", default-features = false, features = ["sqlx-postgres", "runtime-tokio-rustls", "macros", "with-chrono", "with-json"] }
+# 不要默认的 `cli` 特性：迁移由 `uvmeter migrate` 子命令执行，不需要 sea-orm-cli 那一套命令行。
+sea-orm-migration = { version = "2.0.4", default-features = false, features = ["sqlx-postgres", "runtime-tokio-rustls", "with-chrono", "with-json"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "form", "rustls"] }
 clap = { version = "4", features = ["derive", "env"] }

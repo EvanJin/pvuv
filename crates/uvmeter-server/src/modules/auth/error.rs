@@ -13,6 +13,8 @@ pub enum AuthError {
     EmailNotAllowed,
     /// 服务端没配 Google 凭据。
     GoogleNotConfigured,
+    /// 账号已被删除（软删除）：同一个 Google 账号再登录不复活、也不另建新号。
+    AccountDeleted,
 }
 
 impl From<AuthError> for ApiError {
@@ -36,6 +38,9 @@ impl From<AuthError> for ApiError {
                 "ERR_AUTH_EMAIL_NOT_ALLOWED",
                 "This account is not allowed to sign in to this instance.",
             ),
+            AuthError::AccountDeleted => {
+                ApiError::business(40302, "ERR_AUTH_ACCOUNT_DELETED", "This account has been deleted.")
+            }
             AuthError::GoogleNotConfigured => ApiError::business(
                 50301,
                 "ERR_AUTH_GOOGLE_UNCONFIGURED",

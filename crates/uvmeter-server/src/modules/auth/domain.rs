@@ -1,9 +1,12 @@
 use serde::{Deserialize, Serialize};
 
-/// 控制台账号（线上字段 snake_case）。`user_id` 在库里是 UUID，查询时转成文本，代码里不引入 uuid 类型。
-#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+use crate::infra::snowflake::SnowflakeId;
+
+/// 控制台账号（线上字段 snake_case）。
+#[derive(Debug, Clone, Serialize)]
 pub struct User {
-    pub user_id: String,
+    /// `t_users.id`（雪花 ID），接口上是字符串：超过 2^53，JS Number 装不下。
+    pub user_id: SnowflakeId,
     pub email: String,
     pub name: Option<String>,
     pub avatar_url: Option<String>,

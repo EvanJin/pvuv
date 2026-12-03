@@ -6,11 +6,11 @@
 |---|---|---|---|
 | backend（Rust，`pvuv all`：API + 队列消费 + 分区维护） | Railway | `railway.json` + `crates/pvuv-server/Dockerfile` | `make release-backend VERSION=x.y.z` |
 | 数据库 | Supabase（PostgreSQL） | — | 迁移随 backend 部署自动跑 |
-| edge（f.js + `POST /in`，写 Cloudflare Queue） | Cloudflare Workers | `crates/pvuv-edge/wrangler.toml` | `make deploy-edge` |
+| edge（insight.js + `POST /in`，写 Cloudflare Queue） | Cloudflare Workers | `crates/pvuv-edge/wrangler.toml` | `make deploy-edge` |
 | frontend（落地页 + 控制台，`/api` 同源转发到 Railway） | Cloudflare Workers | `frontend/wrangler.json` | `make deploy-frontend` |
 
 ```
-浏览器 ──f.js / POST /in──▶ edge Worker（in.<域名>）──▶ Cloudflare Queue ──(HTTP pull)──▶ backend（Railway）──▶ Supabase
+浏览器 ──insight.js / POST /in──▶ edge Worker（in.uvmeter.ai）──▶ Cloudflare Queue ──(HTTP pull)──▶ backend（Railway）──▶ Supabase
    └──控制台 / 落地页──▶ frontend Worker（<域名>）──/api/*──▶ backend（api.<域名>）
                                                      backend ──写站点配置──▶ 边缘 KV（SITE_CONFIG）◀── edge 读
 ```
@@ -45,12 +45,14 @@ Google Cloud Console › APIs & Services › Credentials › Create credentials 
 
 ```bash
 # 边缘读的站点配置
-bunx wrangler@4 kv namespace create SITE_CONFIG          # 记下 id
+bunx wrangler@4 kv namespace create SITE_CONFIG          # 记下 id（已建：uvmeter_site_config = 5e0457eea5ec4c61a3c1e1ed84d786df）
 # 上报队列 + 死信队列，消费方式是 HTTP pull（backend 主动拉取）
 bunx wrangler@4 queues create pvuv-ingest
 bunx wrangler@4 queues create pvuv-ingest-dlq
-bunx wrangler@4 queues consumer http add pvuv-ingest      # 重试次数、死信队列等参数见 --help
-bunx wrangler@4 queues info pvuv-ingest                    # 记下队列 id
+# 必须带 --dead-letter-queue：不带的话重试 3 次仍失败的消息会被直接删除。backend 对「版本比自己新」的消息
+# 故意不 ack、等它进死信队列再回放（见 crates/pvuv-server/src/modules/event/source.rs），没有死信队列这类消息就丢了。
+bunx wrangler@4 queues consumer http add pvuv-ingest --dead-letter-queue pvuv-ingest-dlq
+bunx wrangler@4 queues info pvuv-ingest                    # 记下队列 id（已建：b41afeac25b747bbbb671c028b1a7d34）
 # IP 哈希密钥（明文 IP 不出边缘）。按年轮换即可，轮换会让 IP 哈希不连续
 openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/pvuv-edge/wrangler.toml
 ```
@@ -81,23 +83,23 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/pvuv-
 | `PVUV_GOOGLE__CLIENT_SECRET` | Google Client secret | 密钥 |
 | `PVUV_CLOUDFLARE__ACCOUNT_ID` | Cloudflare Account ID | |
 | `PVUV_CLOUDFLARE__API_TOKEN` | 上面建的 Token | 密钥 |
-| `PVUV_CLOUDFLARE__QUEUE_ID` | `pvuv-ingest` 的队列 id | 不是队列名 |
-| `PVUV_CLOUDFLARE__SITE_CONFIG_KV_ID` | `SITE_CONFIG` 的 KV id | |
+| `PVUV_CLOUDFLARE__QUEUE_ID` | `b41afeac25b747bbbb671c028b1a7d34`（pvuv-ingest） | 不是队列名 |
+| `PVUV_CLOUDFLARE__SITE_CONFIG_KV_ID` | `5e0457eea5ec4c61a3c1e1ed84d786df`（uvmeter_site_config） | 须与边缘 wrangler.toml 的 KV id 一致 |
 | `RUST_LOG` | `info,sqlx=warn` | 可选 |
 
 `PORT` 由 Railway 注入，backend 自动读取；`PVUV_AUTH__COOKIE_SECURE` 缺省就是 `true`，线上不要改。
 
 ### 5. 上线前要换掉的占位
 
-正式域名还没定（设计稿 Design notes › OPEN 1），仓库里先用占位值。`make deploy-*` 发布前会跑 `tools/release/check-placeholders.sh`，有占位就拒绝发布。要改的地方：
+上报域名已定为 `in.uvmeter.ai`（2026-12-03，已写进仓库，`uvmeter.ai` 须托管在同一 Cloudflare 账号下）；站点正式域名还没定（设计稿 Design notes › OPEN 1），仓库里先用占位值。`make deploy-*` 发布前会跑 `tools/release/check-placeholders.sh`，有占位就拒绝发布。要改的地方：
 
 | 文件 | 字段 | 改成 |
 |---|---|---|
 | `frontend/wrangler.json` | `routes[0].pattern` | `<域名>` |
 | `frontend/wrangler.json` | `vars.ORIGIN_HOST` | `api.<域名>`（Railway 的自定义域名） |
 | `frontend/wrangler.json` | `vars.CANONICAL_HOST` | `<域名>` |
-| `crates/pvuv-edge/wrangler.toml` | `routes` | `in.<域名>` |
-| `crates/pvuv-edge/wrangler.toml` | `kv_namespaces[0].id` | `SITE_CONFIG` 的 KV id |
+| `crates/pvuv-edge/wrangler.toml` | `routes` | 已填 `in.uvmeter.ai` |
+| `crates/pvuv-edge/wrangler.toml` | `kv_namespaces[0].id` | 已填 `5e0457eea5ec4c61a3c1e1ed84d786df` |
 | `docker/.env.deploy`（从 `.env.deploy.example` 复制，不入库） | 三个 `PVUV_APP_*` | 正式地址与 Google Client ID |
 
 ---
@@ -110,7 +112,7 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/pvuv-
 git checkout -b release/0.1 && git push -u origin release/0.1
 
 make release-backend VERSION=0.1.0   # 1. backend：打 tag backend-v0.1.0 并推 deploy/backend，Railway 自动构建部署
-make deploy-edge                     # 2. 边缘：构建 f.js 与 wasm，wrangler 发布
+make deploy-edge                     # 2. 边缘：构建 insight.js 与 wasm，wrangler 发布
 make deploy-frontend                 # 3. 前端：构建（读 docker/.env.deploy）并发布
 ```
 
@@ -130,7 +132,7 @@ make deploy-frontend                 # 3. 前端：构建（读 docker/.env.depl
 
 ```bash
 curl -sS https://api.<域名>/api/health            # {"code":0,"data":{"status":"ok","db":true},...}
-curl -sS https://in.<域名>/f.js | head -c 80        # 采集脚本可下载
+curl -sS https://in.uvmeter.ai/insight.js | head -c 80        # 采集脚本可下载
 curl -sS https://<域名>/robots.txt                  # 由前端 Worker 现拼，带 Sitemap
 ```
 

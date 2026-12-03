@@ -141,7 +141,7 @@ class CookieJar {
   /**
    * 尽量种在可注册的最高一级域名上（`blog.example.com` → `example.com`），让同站各子域共享同一个访客。
    *
-   * 不内置公共后缀表（太大，不进 f.js）：从两段开始往上试，浏览器拒绝公共后缀（`co.uk`）上的 cookie，
+   * 不内置公共后缀表（太大，不进 insight.js）：从两段开始往上试，浏览器拒绝公共后缀（`co.uk`）上的 cookie，
    * 写不进去就读不回来，自然会落到下一级。都失败时种在当前主机上。
    */
   static writeOnTopDomain(name: string, value: string, maxAgeSeconds: number): void {

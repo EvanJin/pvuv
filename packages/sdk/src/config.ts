@@ -1,8 +1,8 @@
 /**
  * 从嵌入的 script 标签读配置。
  *
- * 嵌入代码只有一行：`<script defer src="https://in.<域名>/f.js" data-site="k7Qm2xPa"></script>`。
- * 上报地址默认是**脚本自己的源** + `/in`（f.js 与 /in 由同一个边缘 Worker 提供），站长没有第二个地址可填错
+ * 嵌入代码只有一行：`<script defer src="https://in.uvmeter.ai/insight.js" data-site="k7Qm2xPa"></script>`。
+ * 上报地址默认是**脚本自己的源** + `/in`（insight.js 与 /in 由同一个边缘 Worker 提供），站长没有第二个地址可填错
  * （设计稿 Flow v1 · 03g 的决定）。可选属性：
  *
  * - `data-api`：上报到别的源，用于第一方反代（把脚本和上报都挂到站长自己的域名下，躲开拦截列表）；

@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 .PHONY: help install typecheck lint build \
-        up up-d down rebuild restart logs ps refresh health psql seed \
+        up up-d down rebuild restart logs ps refresh health psql seed consume dev-page \
         release-backend backend-image deploy-frontend deploy-frontend-check deploy-edge deploy-edge-check \
         backend frontend db
 
@@ -108,11 +108,24 @@ seed: ## 灌入演示数据；例 make seed OWNER=you@example.com
 		 ON CONFLICT (site_id) DO UPDATE SET owner_user_id = EXCLUDED.owner_user_id"
 	$(COMPOSE) exec backend ./target/debug/pvuv consume --from-file fixtures/queued-events.jsonl
 
+# ---- 采集链路联调（真实队列）----
+# 本地 wrangler dev 写不进真实队列，完整链路要用部署好的开发版边缘（crates/pvuv-edge/wrangler.toml 的 [env.dev]）：
+#   浏览器（make dev-page）→ 开发版边缘 /in → 开发队列 pvuv-ingest-dev → make consume → 开发库 → 看板
+# 队列 id 取自 docker/.env.dev 的 PVUV_CLOUDFLARE__QUEUE_ID（本地填开发队列，线上 Railway 填正式队列）。
+
+consume: ## 前台从开发队列消费（Ctrl-C 停止；队列 id 见 docker/.env.dev）
+	$(COMPOSE) exec backend ./target/debug/pvuv consume
+
+# 端口 5394 紧挨前端 5393；页面来源主机必须是 localhost（站点白名单里填的就是它），所以绑 localhost 而不是 0.0.0.0。
+# 带 SPA 回退（不存在的路径返回 index.html）：在 /pricing 这类 pushState 出来的地址上刷新也不会 404，见脚本说明。
+dev-page: ## 起采集联调页 http://localhost:5394/?site=<站点ID>&edge=<开发版边缘地址>
+	python3 -I tools/dev/serve_playground.py --port 5394
+
 # ---- 发布（照 meme：只在 release/* 分支上发版）----
 # 三样东西分开发，一次性准备工作与环境变量清单见 DEPLOY.md：
 #   backend   → Railway（打 tag + 推 deploy/backend，Railway 监听该分支，按 railway.json 构建；数据库是 Supabase）
 #   frontend  → Cloudflare Workers（frontend/wrangler.json：控制台 + 落地页，/api 同源转发到 Railway）
-#   edge      → Cloudflare Workers（crates/pvuv-edge/wrangler.toml：f.js 与 /in，写 Cloudflare Queue）
+#   edge      → Cloudflare Workers（crates/pvuv-edge/wrangler.toml：insight.js 与 /in，写 Cloudflare Queue）
 #
 # 发版顺序：先 backend，再 edge，最后 frontend。
 #   - 队列消息有版本号，消费端（backend）必须先认识新版本，边缘才能开始写（见 pvuv-core 的 QueuedEvent）；
@@ -139,15 +152,15 @@ deploy-frontend: ## 构建前端并部署到 Cloudflare Workers（控制台 + �
 	@tools/release/check-placeholders.sh frontend/wrangler.json
 	@$(LOAD_DEPLOY_ENV); \
 	  : "$${PVUV_APP_PUBLIC_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_PUBLIC_ORIGIN=https://<正式域名>}"; \
-	  : "$${PVUV_APP_INGEST_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_INGEST_ORIGIN=https://in.<正式域名>}"; \
+	  : "$${PVUV_APP_INGEST_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_INGEST_ORIGIN=https://in.uvmeter.ai}"; \
 	  : "$${PVUV_APP_GOOGLE_CLIENT_ID:?未设置。在 $(DEPLOY_ENV_FILE) 里写 PVUV_APP_GOOGLE_CLIENT_ID=<Google OAuth 客户端 ID>}"
 	@$(LOAD_DEPLOY_ENV); bun run --filter @pvuv/frontend deploy
 
 deploy-frontend-check: ## 只检查前端 Worker 配置与打包（wrangler dry-run，不发布、不用登录；先 make build 或 bun run build）
 	bun run --filter @pvuv/frontend deploy:check
 
-# 边缘：先构建 f.js（作为 Worker 的静态资源一起上传），再由 wrangler 调 worker-build 编 wasm 并发布。
-deploy-edge: ## 构建 f.js 与边缘 wasm 并部署到 Cloudflare Workers（需先 wrangler login；只在 release/* 分支上）
+# 边缘：先构建 insight.js（作为 Worker 的静态资源一起上传），再由 wrangler 调 worker-build 编 wasm 并发布。
+deploy-edge: ## 构建 insight.js 与边缘 wasm 并部署到 Cloudflare Workers（需先 wrangler login；只在 release/* 分支上）
 	@tools/release/check-release-branch.sh edge
 	@tools/release/check-placeholders.sh crates/pvuv-edge/wrangler.toml
 	bun run --filter @pvuv/sdk build

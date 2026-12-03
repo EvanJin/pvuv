@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>采集链路联调页</title>
+<!--
+  采集链路联调页（只在本地用，不随任何产物发布）：`make dev-page` 起在 http://localhost:5394。
+
+  为什么要它：本地 wrangler dev 写不进真实队列（Queues 不支持远程绑定），完整链路只能用部署好的开发版边缘
+  （wrangler deploy --env dev）来验证；这个页面就是那条链路的起点——真实浏览器加载 insight.js、自动采集、上报。
+
+  用法：http://localhost:5394/?site=<站点ID>&edge=<开发版边缘地址>
+    - 站点的白名单里要有 localhost（页面来源主机），否则边缘会静默丢弃、照样回 204；
+    - 边缘地址不写进仓库：workers.dev 子域名带个人账号标识。
+
+  页面底部的日志是在 SDK 加载**之前**包住 fetch / sendBeacon 记下来的，看到的就是 SDK 实际发出去的请求体。
+-->
+<style>
+  :root { color-scheme: dark; --bg:#0e1116; --card:#161b22; --line:#2a313c; --ink:#f5f6f7; --muted:#9aa4b2; --brand:#c6f432; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 Inter, system-ui, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:24px; display:flex; flex-direction:column; gap:16px; }
+  h1 { margin:0; font-size:20px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  h2 { margin:0 0 8px; font-size:14px; color:var(--muted); font-weight:600; }
+  code, pre, input { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button, .btn { cursor:pointer; background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font:inherit; text-decoration:none; }
+  button:hover, .btn:hover { border-color:var(--brand); }
+  button.primary { background:var(--brand); color:var(--bg); border-color:var(--brand); font-weight:600; }
+  input { background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 8px; min-width:320px; }
+  .muted { color:var(--muted); }
+  .ok { color:var(--brand); } .bad { color:#e0567c; }
+  #log { margin:0; max-height:420px; overflow:auto; white-space:pre-wrap; word-break:break-all; }
+  .danger { border-color:#e0567c; color:#e0567c; }
+</style>
+</head>
+<body>
+<main>
+  <h1>采集链路联调页 <span class="muted" id="path"></span></h1>
+
+  <section id="setup" hidden>
+    <h2>先填参数（会写进地址栏，刷新也保留）</h2>
+    <form class="row" id="setup-form">
+      <input name="site" placeholder="站点 ID（8 位，白名单要含 localhost）" required pattern="[A-Za-z0-9]{8}">
+      <input name="edge" placeholder="开发版边缘地址，如 https://pvuv-edge-dev.xxx.workers.dev" required type="url">
+      <button class="primary" type="submit">加载 insight.js</button>
+    </form>
+  </section>
+
+  <section id="panel" hidden>
+    <h2>状态</h2>
+    <div id="status" class="muted">加载中…</div>
+  </section>
+
+  <section id="actions" hidden>
+    <h2>逐项点一遍（SDK 攒批：满 10 条或等 3 秒发一批，离开页面时用 beacon 一次发完）</h2>
+    <div class="row">
+      <button data-action="nav" data-path="/pricing">SPA 跳到 /pricing</button>
+      <button data-action="nav" data-path="/blog/hello">SPA 跳到 /blog/hello</button>
+      <button data-action="nav" data-path="/pricing">再跳回 /pricing</button>
+      <button data-action="back">浏览器后退（popstate）</button>
+      <button data-action="same">同地址 pushState（不该多记）</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button data-action="track">track('signup', {plan:'free'})</button>
+      <button data-action="identify">identify('user_123')</button>
+      <button data-action="reset">reset()</button>
+      <a class="btn" href="https://example.org/?from=playground" target="_blank" rel="noopener">外链 example.org（新标签）</a>
+    </div>
+    <p class="muted" style="margin:10px 0 0">
+      page_leave：切到别的标签页再切回来（第一次隐藏时发一次，带可见时长）。
+    </p>
+    <div class="row" style="margin-top:8px">
+      <a class="btn danger" href="#honeypot" data-uv-honeypot>蜜罐链接（点了之后的事件判 bot，最后再点）</a>
+      <button data-action="clear">清空日志</button>
+    </div>
+  </section>
+
+  <section id="log-card" hidden>
+    <h2>SDK 实际发出的上报</h2>
+    <pre id="log"></pre>
+  </section>
+</main>
+
+<script>
+/**
+ * 联调页控制器：读地址参数 → 包住 fetch / sendBeacon 做记录 → 动态插入 insight.js → 绑定各操作按钮。
+ *
+ * 必须在 SDK 加载前包 fetch / sendBeacon：SDK 发送时取的是全局函数，晚一步就记不到第一条 pageview。
+ * 动态插入的经典脚本执行时 `document.currentScript` 指向它自己，SDK 照样能读到 data-site 和脚本源。
+ */
+class IngestPlayground {
+  constructor() {
+    this.params = new URLSearchParams(location.search);
+    this.logEl = document.getElementById('log');
+    this.statusEl = document.getElementById('status');
+  }
+
+  /** 入口：参数不全时只显示表单。 */
+  start() {
+    document.getElementById('path').textContent = location.pathname;
+    const site = this.params.get('site');
+    const edge = this.params.get('edge');
+    if (!site || !edge) {
+      this.showSetup();
+      return;
+    }
+    for (const id of ['panel', 'actions', 'log-card']) {
+      document.getElementById(id).hidden = false;
+    }
+    this.wrapTransport();
+    this.bindActions();
+    this.loadSdk(site, edge.replace(/\/+$/, ''));
+  }
+
+  showSetup() {
+    const section = document.getElementById('setup');
+    section.hidden = false;
+    document.getElementById('setup-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(event.target);
+      location.search = new URLSearchParams({ site: data.get('site'), edge: data.get('edge') }).toString();
+    });
+  }
+
+  /** 记录 SDK 发出的每个请求。只记录、原样放行，不改变 SDK 行为。 */
+  wrapTransport() {
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      this.record('fetch', String(input), init?.body);
+      return originalFetch(input, init).then(
+        (res) => { this.append(`  ← HTTP ${res.status}`, res.status === 204 ? 'ok' : 'bad'); return res; },
+        (err) => { this.append(`  ← 失败：${err}`, 'bad'); throw err; },
+      );
+    };
+    const originalBeacon = navigator.sendBeacon?.bind(navigator);
+    if (!originalBeacon) {
+      return;
+    }
+    navigator.sendBeacon = (url, data) => {
+      const queued = originalBeacon(url, data);
+      // beacon 拿不到响应；返回 true 只代表进了浏览器队列，被拦截插件拦掉也照样是 true
+      const tail = queued ? '  （已排队，拿不到响应）' : '  （sendBeacon 返回 false，SDK 会退回 fetch）';
+      if (data instanceof Blob) {
+        data.text().then((text) => { this.record('beacon', String(url), text); this.append(tail, queued ? 'muted' : 'bad'); });
+      } else {
+        this.record('beacon', String(url), data);
+        this.append(tail, queued ? 'muted' : 'bad');
+      }
+      return queued;
+    };
+  }
+
+  loadSdk(site, edge) {
+    const script = document.createElement('script');
+    script.src = `${edge}/insight.js`;
+    script.dataset.site = site;
+    script.addEventListener('load', () => {
+      const ready = Boolean(window.uvmeter);
+      this.statusEl.innerHTML = ready
+        ? `<span class="ok">window.uvmeter 已就绪</span> · 站点 <code>${site}</code> · 上报到 <code>${edge}/in</code>`
+        : '<span class="bad">脚本加载了但 window.uvmeter 不存在：看控制台的 [uvmeter] 警告（多半是 site 格式不对）</span>';
+    });
+    script.addEventListener('error', () => {
+      this.statusEl.innerHTML = `<span class="bad">insight.js 加载失败：${script.src}</span>`;
+    });
+    document.head.append(script);
+  }
+
+  bindActions() {
+    document.getElementById('actions').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-action]');
+      if (!button) {
+        return;
+      }
+      this.run(button.dataset.action, button.dataset.path);
+    });
+    window.addEventListener('popstate', () => { document.getElementById('path').textContent = location.pathname; });
+  }
+
+  /** 各按钮的动作。SPA 跳转保留查询参数，刷新后联调页仍能拿到 site / edge。 */
+  run(action, path) {
+    if (action === 'nav') {
+      history.pushState({}, '', `${path}${location.search}`);
+      document.getElementById('path').textContent = location.pathname;
+      return;
+    }
+    if (action === 'same') {
+      history.pushState({}, '', location.href);
+      return;
+    }
+    if (action === 'back') {
+      history.back();
+      return;
+    }
+    if (action === 'clear') {
+      this.logEl.textContent = '';
+      return;
+    }
+    if (!window.uvmeter) {
+      this.append('window.uvmeter 还没就绪', 'bad');
+      return;
+    }
+    if (action === 'track') {
+      window.uvmeter.track('signup', { plan: 'free' });
+      this.append('· 调用 track（等攒批发出）', 'muted');
+      return;
+    }
+    if (action === 'identify') {
+      window.uvmeter.identify('user_123');
+      this.append('· 调用 identify（不单独上报，之后的事件带 user_id）', 'muted');
+      return;
+    }
+    if (action === 'reset') {
+      window.uvmeter.reset();
+      this.append('· 调用 reset（之后换新访客 / 会话）', 'muted');
+    }
+  }
+
+  /** 记一条请求：时间、方式、目标、事件摘要（多条事件的批量逐条列出）。 */
+  record(kind, url, body) {
+    const time = new Date().toLocaleTimeString();
+    this.append(`${time}  ${kind.padEnd(6)} → ${url}`);
+    let events;
+    try {
+      const parsed = JSON.parse(body);
+      events = Array.isArray(parsed) ? parsed : [parsed];
+    } catch {
+      this.append(`  ${String(body).slice(0, 300)}`, 'muted');
+      return;
+    }
+    for (const e of events) {
+      const extra = [e.user_id && `user=${e.user_id}`, e.props && `props=${JSON.stringify(e.props)}`, e.duration_ms != null && `duration=${e.duration_ms}ms`]
+        .filter(Boolean).join(' ');
+      this.append(`  · ${String(e.event).padEnd(14)} ${new URL(e.url).pathname.padEnd(14)} visitor=${e.visitor_id} ${extra}  signals=${JSON.stringify(e.signals)}`);
+    }
+  }
+
+  append(text, cls) {
+    const line = document.createElement('div');
+    line.textContent = text;
+    if (cls) {
+      line.className = cls;
+    }
+    this.logEl.append(line);
+    this.logEl.scrollTop = this.logEl.scrollHeight;
+  }
+}
+
+new IngestPlayground().start();
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ import type { EventProps } from './wire';
  * ```
  *
  * 只暴露这三个方法，内部对象不外泄：站长代码依赖的只有这里，内部怎么改都不会破坏他们的集成。
- * 全局名 2026-12-02 随产品改名由 `humanmeter` 改为 `uvmeter`（当时 f.js 尚未上线，没有站长在用旧名，故不保留别名）。
+ * 全局名 2026-12-02 随产品改名由 `humanmeter` 改为 `uvmeter`（当时 insight.js 尚未上线，没有站长在用旧名，故不保留别名）。
  */
 export class Uvmeter {
   private constructor(private readonly tracker: Tracker) {}

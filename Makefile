@@ -150,18 +150,27 @@ backend-image: ## 本地按 crates/uvmeter-server/Dockerfile 构建线上同款�
 DEPLOY_ENV_FILE ?= docker/.env.deploy
 LOAD_DEPLOY_ENV = set -a; if [ -f $(DEPLOY_ENV_FILE) ]; then . ./$(DEPLOY_ENV_FILE); fi; set +a
 
-# 步骤（任何一步失败就停）：release/* 分支 + 工作区干净 + 已推送 → 配置里没有占位 → 构建期变量齐全 → 构建 → wrangler deploy。
+# 步骤（任何一步失败就停）：
+#   1. tools/release/check-release-branch.sh：release/* 分支、工作区干净、与远端同一个提交（前端在本机工作区构建）；
+#   2. 配置里没有占位；构建期变量齐全（只是本地检查，放在任何上传之前）。`UVMETER_APP_SELF_SITE_ID` 必须**声明**、允许留空
+#      （照 meme 的 Turnstile 那条：逼发版的人明确决定挂不挂本站统计，默认值会让「忘了配」和「故意不配」长得一样）；
+#   3. `bun run deploy`（frontend/package.json）= 宿主上生产构建（vite build 预渲染 + 构建后一步：构建检查、`.md`、sitemap、llms.txt）
+#      → IndexNow 比较（发布前，只记 `.md` 改过 / 新加的页）→ `wrangler deploy` → 把那几页报给 IndexNow（失败时页面已发布，
+#      重跑 `bun run --filter @uvmeter/frontend seo:indexnow --pending --submit`）。
+# ⚠️ 构建要在**宿主**上跑：构建后一步用本机装的 Chrome（playwright-core 的 channel: chrome）转 Markdown。
+# ⚠️ 别跳过构建直接 `wrangler deploy`：dist 里可能是上一次、甚至别的分支的产物；Worker 还 import 了 dist/server/server.js（公开页实时 SSR）。
+# ⚠️ 公开页实时 SSR 要 Workers **付费版**（每次渲染约 5–11 ms CPU，免费版上限 10 ms，超了报 1102、不会退回预渲染）。
 # 每步单独一行（meme 的结论：含 $(MAKE) 的行即使 make -n 也会真的执行，不能和发布写在同一行）。
 deploy-frontend: ## 构建前端并部署到 Cloudflare Workers（控制台 + 落地页；需先 wrangler login；只在 release/* 分支上）
 	@tools/release/check-release-branch.sh frontend
 	@tools/release/check-placeholders.sh frontend/wrangler.json
 	@$(LOAD_DEPLOY_ENV); \
-	  : "$${UVMETER_APP_PUBLIC_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_PUBLIC_ORIGIN=https://uvmeter.ai}"; \
 	  : "$${UVMETER_APP_INGEST_ORIGIN:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_INGEST_ORIGIN=https://in.uvmeter.ai}"; \
-	  : "$${UVMETER_APP_GOOGLE_CLIENT_ID:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_GOOGLE_CLIENT_ID=<Google OAuth 客户端 ID>}"
+	  : "$${UVMETER_APP_GOOGLE_CLIENT_ID:?未设置。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_GOOGLE_CLIENT_ID=<Google OAuth 客户端 ID>}"; \
+	  : "$${UVMETER_APP_SELF_SITE_ID?未声明。在 $(DEPLOY_ENV_FILE) 里写 UVMETER_APP_SELF_SITE_ID=<本站在 Uvmeter 里的站点 ID>；确实不挂本站统计就写成空值}"
 	@$(LOAD_DEPLOY_ENV); bun run --filter @uvmeter/frontend deploy
 
-deploy-frontend-check: ## 只检查前端 Worker 配置与打包（wrangler dry-run，不发布、不用登录；先 make build 或 bun run build）
+deploy-frontend-check: ## 只检查前端 Worker 配置与打包（wrangler dry-run，不发布、不用登录；先构建过一次：Worker 要 import dist/server/server.js）
 	bun run --filter @uvmeter/frontend deploy:check
 
 # 边缘：先构建 insight.js（作为 Worker 的静态资源一起上传），再由 wrangler 调 worker-build 编 wasm 并发布。

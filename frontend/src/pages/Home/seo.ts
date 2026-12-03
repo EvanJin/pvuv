@@ -1,36 +1,27 @@
 import { SiteConfig } from '@/core/site/config';
+import { PublicHead } from '@/core/site/public-head';
+import { SiteUrl } from '@/core/site/site-url';
 import { HomeContent } from '@/pages/Home/content';
 
 /**
  * 首页的 `<head>`：SEO 决定见 `docs/seo/2026-12-02-serp.md` 与设计稿 01 Home 的文件头（产品负责人选「AdSense 无效流量防护」作主词）。
  *
  * - title / description / 唯一的 H1 都围绕主词；次词（self-hosted web analytics with bot detection）只进功能区与 FAQ；
- * - canonical 与结构化数据用绝对地址（`SiteConfig.PUBLIC_ORIGIN`，即 `https://uvmeter.ai`）；
+ * - 通用的几项（canonical、og、robots、指向 `/index.md` 的 alternate）走 `PublicHead`，这里只给首页自己的文字与结构化数据；
  * - 结构化数据：SoftwareApplication + FAQPage（FAQ 与页面同一份，`HomeContent.FAQ`）。
  */
 export class HomeSeo {
+  static readonly PATH = '/';
   static readonly TITLE = `AdSense Invalid Traffic Protection — ${SiteConfig.NAME}`;
   static readonly DESCRIPTION = `${SiteConfig.NAME} scores every visit for bots, shows where invalid traffic comes from, and can load your AdSense code only for visitors it trusts. Self-hosted, privacy-friendly analytics.`;
 
   static head() {
-    const url = `${SiteConfig.PUBLIC_ORIGIN}/`;
-    return {
-      meta: [
-        { title: HomeSeo.TITLE },
-        { name: 'description', content: HomeSeo.DESCRIPTION },
-        { property: 'og:type', content: 'website' },
-        { property: 'og:site_name', content: SiteConfig.NAME },
-        { property: 'og:title', content: HomeSeo.TITLE },
-        { property: 'og:description', content: HomeSeo.DESCRIPTION },
-        { property: 'og:url', content: url },
-        { name: 'twitter:card', content: 'summary' },
-      ],
-      links: [{ rel: 'canonical', href: url }],
-      scripts: [
-        { type: 'application/ld+json', children: JSON.stringify(HomeSeo.softwareApplication(url)) },
-        { type: 'application/ld+json', children: JSON.stringify(HomeSeo.faqPage()) },
-      ],
-    };
+    return PublicHead.of({
+      path: HomeSeo.PATH,
+      title: HomeSeo.TITLE,
+      description: HomeSeo.DESCRIPTION,
+      jsonLd: [HomeSeo.softwareApplication(SiteUrl.canonical(HomeSeo.PATH)), HomeSeo.faqPage()],
+    });
   }
 
   private static softwareApplication(url: string) {

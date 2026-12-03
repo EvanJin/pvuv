@@ -6,12 +6,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 5393 --host 0.0.0.0 --strictPort",
-    "build": "node scripts/vite-build.mjs",
+    "build": "node scripts/vite-build.mjs && bun scripts/prerender/index.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint && tsc --noEmit",
-    "deploy": "bun run build && bunx wrangler@4 deploy",
+    "routes:check": "bun scripts/lint/check-routes.ts",
+    "seo:indexnow": "bun scripts/seo/indexnow.ts",
+    "lint": "biome lint && bun run routes:check && tsc --noEmit",
+    "deploy": "bun run build && bun scripts/seo/indexnow.ts --changed && bunx wrangler@4 deploy && bun scripts/seo/indexnow.ts --pending --submit",
     "deploy:check": "bunx wrangler@4 deploy --dry-run --outdir .wrangler/dry-run",
-    "preview:worker": "bunx wrangler@4 dev --port 8807 --local"
+    "preview:worker": "bunx wrangler@4 dev --port 8807 --local --host localhost"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -35,6 +37,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "6.1.2",
+    "playwright-core": "1.63.0",
     "tailwindcss": "4.3.3",
     "typescript": "^7.0.2",
     "vite": "8.3.5"

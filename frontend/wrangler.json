@@ -3,7 +3,12 @@
   "name": "uvmeter-frontend",
   "main": "worker.ts",
   "compatibility_date": "2026-11-01",
-  "routes": [{ "pattern": "uvmeter.ai", "custom_domain": true }],
+  "compatibility_flags": ["nodejs_compat"],
+  "define": { "import.meta.url": "\"file:///worker.js\"" },
+  "routes": [
+    { "pattern": "uvmeter.ai", "custom_domain": true },
+    { "pattern": "www.uvmeter.ai", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",
@@ -13,7 +18,8 @@
   },
   "vars": {
     "ORIGIN_HOST": "api.uvmeter.ai",
-    "CANONICAL_HOST": "uvmeter.ai"
+    "SSR_API_ORIGIN": "https://api.uvmeter.ai"
   },
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "observability": { "enabled": true }
 }

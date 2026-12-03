@@ -1,0 +1,13 @@
+# AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot ...) are allowed like everyone else.
+# Don't give them their own group: a named group replaces the * rules below for that bot.
+# Machine-readable site summary: https://uvmeter.ai/llms.txt (full text: https://uvmeter.ai/llms-full.txt;
+# every public page also has a Markdown version at its address + ".md", home: https://uvmeter.ai/index.md)
+# Content-Signal (contentsignals.org) states the same policy in machine-readable form.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /sites
+Disallow: /login
+Disallow: /oauth/
+
+Sitemap: https://uvmeter.ai/sitemap.xml

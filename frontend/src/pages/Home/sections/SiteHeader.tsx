@@ -1,8 +1,11 @@
-import { Link } from '@tanstack/react-router';
 import { ButtonStyle } from '@/components/Button';
 import { Logo } from '@/components/Logo';
+import EntryLink from '@/pages/Home/sections/EntryLink';
 
-/** 公开站页头：Logo · 节内导航 · Sign in · 主按钮「Get started →」。吸顶，半透明底。 */
+/**
+ * 公开站页头：Logo · 节内导航 · Sign in · 主按钮「Get started →」。吸顶，半透明底。
+ * 已登录时「Sign in」换成「Open console」，两个按钮都直接去站点列表（设计稿 01 Home，见 `EntryLink`）。
+ */
 const SiteHeader = () => (
   <header className="sticky top-0 z-10 border-b border-line bg-ground/90 backdrop-blur-md">
     <nav aria-label="Main" className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-6 px-6 py-3.5">
@@ -23,12 +26,10 @@ const SiteHeader = () => (
           FAQ
         </a>
       </div>
-      <Link to="/login" className="text-sm font-medium text-ink no-underline">
+      <EntryLink className="text-sm font-medium text-ink no-underline" signedIn="Open console">
         Sign in
-      </Link>
-      <Link to="/login" className={`${ButtonStyle.of('primary', 'm')} no-underline hover:text-on-brand`}>
-        Get started →
-      </Link>
+      </EntryLink>
+      <EntryLink className={`${ButtonStyle.of('primary', 'm')} no-underline hover:text-on-brand`}>Get started →</EntryLink>
     </nav>
   </header>
 );

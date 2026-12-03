@@ -2,13 +2,14 @@ import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from '@tanst
 import type React from 'react';
 import appCss from '@root/tailwind.css?url';
 import { GlobalToast } from '@/components/GlobalToast';
-import { SiteConfig } from '@/core/site/config';
+import { EmbedSnippet, SiteConfig } from '@/core/site/config';
 import type { RouterContext } from '@/routes/-domain';
 import { StoreContext } from '@/stores';
 
 /**
  * 根路由：整页 HTML 外壳与应用最外层（store 上下文 + 全站通知）。
- * 每页都一样的 `<head>`：字符集、视口、主题色（= 页面底色 ground）、图标、全站样式。每页自己的标题与描述由各路由的 `head()` 给。
+ * 每页都一样的 `<head>`：字符集、视口、主题色（= 页面底色 ground）、图标、全站样式、本站自己的统计脚本（配了才有）。
+ * 每页自己的标题与描述由各路由的 `head()` 给。
  */
 export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
@@ -23,6 +24,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' },
       { rel: 'stylesheet', href: appCss },
     ],
+    scripts: EmbedSnippet.selfScripts(),
   }),
   shellComponent: Document,
   component: Root,

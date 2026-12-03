@@ -54,7 +54,7 @@ impl SnowflakeGenerator {
             .or_else(|| std::fs::read_to_string("/etc/hostname").ok())
             .unwrap_or_default();
         let identity = format!("{}\n{}", machine_id.trim(), hostname.trim());
-        ensure!(identity.trim().len() > 0, "cannot derive snowflake worker id: no /etc/machine-id and no hostname");
+        ensure!(!identity.trim().is_empty(), "cannot derive snowflake worker id: no /etc/machine-id and no hostname");
         let digest = Sha256::digest(identity.as_bytes());
         let worker_id = u16::from_be_bytes([digest[0], digest[1]]) & Self::MAX_WORKER_ID;
         info!(worker_id, "snowflake worker id derived from machine identity");

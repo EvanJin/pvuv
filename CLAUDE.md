@@ -24,26 +24,38 @@
 ## 设计稿（Claude Design）
 
 - 设计项目：https://claude.ai/artifact/WyuQ587tMJK1aDFgLnxiaq（画布格式，每屏一个 `.dc.html` 画板）
-- 当前版本：**Flow v1**（2026-12-02 开；同日第二稿按 museify 的结构重做）。**打开 `Main` 这一块**：它是整份可交互原型（一个状态机 + 右下角 PROTOTYPE ONLY 面板，按功能分组：Design notes · 公开站 · 登录 · 站点 · 看板 · 设置，下面是 EDGE STATES / ACCOUNT）。
-  其余画板是它用 `<dc-import>` 挂进来的部件（相当于 museify 的 `flow-v8/*.jsx`，新画布类型只允许标记画板，所以拆成 `.dc.html` 子组件，每个只收一个 `app` 属性）：`HomeScreen`（01）· `SignInScreen`（02）· `Sidebar`（W0，280px）· `TopStrip`（W0）· `SitesScreen`（03）· `NewSiteModal`（03c–03g）· `DashboardScreen`（04）· `SettingsScreen`（05）· `NotesScreen`（Design notes）· `ProtoPanel`。另有 `Kit`（令牌与原子）、`Palette`（配色评审板，记录用）。
-  第一稿（每屏一块静态画板）在设计项目历史版本 `1796208555-e46f`。
-- 冻结的旧版本：无
+- 当前版本：**Flow v2**（2026-12-03 开，同日用户「确认」，设计项目版本 `1796312116-eeaa`），在画布的 **Flow v2** 页、文件在 `project/v2/`。
+  **打开 `MainV2` 这一块**：整份可交互原型（一个状态机 + 右下角 PROTOTYPE ONLY 面板，按功能分组：Design notes · 公开站 · 登录 · 站点 · 看板 · 设置 · Plan & usage，下面是 EDGE STATES / ACCOUNT）。
+  其余画板是它用 `<dc-import>` 挂进来的部件（每个只收一个 `app` 属性；画布要求文件名不重复，所以与 v1 同名的加了 `V2` 后缀）：
+  `HomeScreenV2`（01）· `SignInScreenV2`（02）· `SitesScreenV2`（03，含 03h 站点数到上限）· `NewSiteModalV2`（03c–03g）· `DashboardScreenV2`（04）· `SettingsScreenV2`（05）·
+  `DocsScreen`（06 安装指南）· `PricingScreen`（07）· `LegalScreen`（08 条款 / 09 隐私）· `BillingScreen`（10 Plan & usage，10a–10i）· `BillingModal`（M1 结账 · M2 取消 · M3 降级）·
+  `SiteHeader` / `SiteFooter`（W1 公开站页头页脚）· `SidebarV2`（W0，280px，底部套餐块）· `TopStripV2` · `NotesScreenV2`（Design notes：DECIDED / OPEN / 屏幕地图）· `ProtoPanelV2`。
+  另有 `KitV2`（配色 E 的令牌与原子）、`Directions` 与 `Palette2`（两轮配色评审板，记录用）。
+- 冻结的旧版本：**Flow v1**（画布 Flow v1 页，`project/*.dc.html`，入口 `Main`；只读不改）。v2 沿用 v1 而只换色的：04 看板、05 站点设置。
 - 本地只读副本：`.design/flow-v1/`（不入库，随时会过期，以 claude.ai 上的为准）
-- 前端令牌文件：`frontend/src/styles/tailwind.css` 的 `@theme`，变量名与 Kit 画板的令牌同名；共享原子在 `frontend/src/components/`
-- 文案：英文（v1）
+- 前端令牌文件：`frontend/tailwind.css` 的 `@theme`，变量名与 Kit 画板的令牌同名；共享原子在 `frontend/src/components/`
+- 文案：英文
 
 ### 视觉语言与产品规则摘要
 
-- **深色控制台**（2026-12-02 产品负责人在配色评审板上选 A）：底 `ground #0E1116`、卡片 `surface #161B22`、细点阵纹理；**唯一主色**亮绿 `brand #C6F432`（上面的字用 `onBrand #0E1116`）只给主操作与链接；一屏一个主按钮。公开页同样是深色。
-- 浮层：图表提示、不可逆操作的确认按钮用 `ink #F5F6F7` 底 + 深色字；通知是顶部居中的亮绿胶囊（带 ✕，至少 6 秒，照 museify 2026-11-20 的规则）。
+- **深色、配色 E · Violet night**（2026-12-03 两轮评审后用户「配色选 E」）：底 `ground #100E17`（侧栏、代码块更深 `#0B0A10`）、卡片 `surface #1A1724`、细点阵纹理；
+  **唯一主色**紫 `brand #7C4DFF`（悬停 `#6A3BF0`，上面的字 `onBrand #FFFFFF`）只给主操作；链接与小标题用 `brandText #A88BFF`；一屏一个主按钮。公开页同样是深色。
+  其余令牌（`raised` `line` `field` `ink` `body` `muted` `brandBg` 与红 / 琥珀 / 蓝三组状态色）以 `KitV2` 为准。
+- 浮层：图表提示、不可逆操作的确认按钮用 `ink #F3F1F8` 底 + 深色字；通知是顶部居中的紫色胶囊（白字，带 ✕，至少 6 秒，照 museify 2026-11-20 的规则）。
 - 控制台外壳照 museify：左侧栏 280px（Logo · + New site · All sites · 各站点，当前站点展开 Dashboard / Settings & code）+ 顶条（面包屑 · 账号与登出）。
 - 字体：Space Grotesk（标题）· Inter（正文）· JetBrains Mono（标签、ID、表头）。
-- **判定色保留给数据**（dataviz 按深色底 `#161B22` 校验通过）：clean `#4C8DFF` · suspect `#C98A2B` · bot `#E0567C` · crawler `#9277E6`。
+- **判定色保留给数据**（dataviz 按卡片底 `#1A1724` 校验通过）：clean `#26B596` · suspect `#CC8E27` · bot `#EC5A8C` · crawler `#9A8BD6`。用量条等状态用琥珀 / 红，不借判定色。
 - 口径：所有数字只算 `verdict = clean` 的 pageview，被排除的单独展示。
+- **订阅**（2026-12-03 用户定）：只按真人（clean）pageview 计月用量；Free 1 万 · Starter $9 10 万 · Growth $19 50 万 · Business $49 200 万，站点 2 / 10 / 30 / 100，年付 = 10 个月；
+  80% / 100% 发邮件，到 200% 暂停该账号全部站点采集到下月 1 日（UTC），升级后 1 分钟内恢复；连续两个月超额请用户升级；
+  Waffo Pancake 收款（升级立即生效并抵扣、降级与取消在当期结束生效，照 meme）；扣款失败发邮件、Waffo 重试结束仍失败回免费档；降级后站点数超限时已有站点照常采集、只禁新建；
+  所有套餐数据保留 24 个月；邮件走 Resend；**不提供自托管**，公开页不写自托管。条款 / 隐私里写到的能力必须与公开页同版上线（清单见 `LegalScreen` 文件头的 ⚠）。
 - 尚未实现的能力（广告防护、每日群体分析）在界面上标 SOON，不承诺版本。
 - 看板「Traffic quality」下方三栏（2026-12-03）：爬虫按名字（`uvmeter-core` 的 `CrawlerCatalog`）· 被判原因（`BotFlags` 各位）· 来源网络（ASN）；bot 不给名字。
 
 ### 设计稿里已被后来的决定取代的内容
+
+- 2026-12-03：Flow v1 的配色 A（底 `#0E1116`、亮绿 `#C6F432`，判定色 `#4C8DFF / #C98A2B / #E0567C / #9277E6`）被 Flow v2 的配色 E 取代；v1 首页的「自托管 / 自己的 Cloudflare 账号」说法作废（不做自托管），首页次要关键词改为 web analytics with bot detection。
 
 - 2026-12-03：任何邮箱已验证的 Google 账号都能登录，去掉了允许邮箱名单（`UVMETER_AUTH__ALLOWED_EMAILS`、业务码 40301 作废不复用）；设计稿 02c「Not allowed」与登录卡底部「owner may limit who can sign in」不再实现。
 - 2026-12-03：设计稿里的品牌名 Humanmeter 已全部改为 Uvmeter（画布标题一起），嵌入代码改为 `https://in.uvmeter.ai/insight.js`。同日主站域名定为 `uvmeter.ai`（设计稿 Design notes › OPEN 1 关闭），API 是 `api.uvmeter.ai`。

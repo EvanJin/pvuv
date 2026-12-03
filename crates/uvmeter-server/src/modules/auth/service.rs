@@ -11,6 +11,8 @@ use crate::modules::auth::session_token::SessionToken;
 use crate::modules::auth::user_repository::UserRepository;
 
 /// 登录业务：Google 换码 → 校验 → 建号/更新 → 开会话。
+///
+/// 任何邮箱已验证的 Google 账号都能登录（2026-12-03 产品决定，去掉了原来的允许邮箱名单 `ALLOWED_EMAILS`）。
 #[derive(Debug, Clone)]
 pub struct AuthService {
     google: Option<GoogleOAuthClient>,
@@ -18,7 +20,6 @@ pub struct AuthService {
     sessions: SessionRepository,
     /// 回调地址必须是 `{app_base_url}/oauth/callback`。
     callback_url: String,
-    allowed_emails: Vec<String>,
     session_days: i64,
 }
 
@@ -34,7 +35,6 @@ impl AuthService {
             users,
             sessions,
             callback_url: format!("{}/oauth/callback", config.app_base_url.trim_end_matches('/')),
-            allowed_emails: config.allowed_emails(),
             session_days: config.session_days,
         }
     }
@@ -55,9 +55,6 @@ impl AuthService {
         };
         if !claims.email_verified {
             return Err(AuthError::EmailUnverified.into());
-        }
-        if !self.is_allowed(&claims.email) {
-            return Err(AuthError::EmailNotAllowed.into());
         }
 
         let user = self
@@ -81,13 +78,5 @@ impl AuthService {
     /// 登出：软删除会话（不做物理删除）。幂等，会话不存在也算成功。
     pub async fn logout(&self, raw: &str) -> Result<(), ApiError> {
         Ok(self.sessions.revoke(&SessionToken::hash(raw)).await?)
-    }
-
-    fn is_allowed(&self, email: &str) -> bool {
-        if self.allowed_emails.is_empty() {
-            return true;
-        }
-        let email = email.to_ascii_lowercase();
-        self.allowed_emails.contains(&email)
     }
 }

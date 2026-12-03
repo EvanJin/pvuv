@@ -78,7 +78,6 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
 |---|---|---|
 | `UVMETER_POSTGRES__URL` | Supabase session pooler 连接串 | 见上 |
 | `UVMETER_AUTH__APP_BASE_URL` | `https://<域名>` | 控制台地址，校验 OAuth 回调用 |
-| `UVMETER_AUTH__ALLOWED_EMAILS` | 留空或 `a@x.com,b@y.com` | 留空 = 任何验证过邮箱的 Google 账号都能登录 |
 | `UVMETER_GOOGLE__CLIENT_ID` | Google Client ID | |
 | `UVMETER_GOOGLE__CLIENT_SECRET` | Google Client secret | 密钥 |
 | `UVMETER_CLOUDFLARE__ACCOUNT_ID` | Cloudflare Account ID | |

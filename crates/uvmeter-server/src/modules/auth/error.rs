@@ -1,6 +1,9 @@
 use crate::http::error::ApiError;
 
 /// 登录域的业务错误（码段 `x01xx`：前三位是 HTTP 语义，后两位是模块内序号）。
+///
+/// 40301（`ERR_AUTH_EMAIL_NOT_ALLOWED`，邮箱不在允许名单）随允许名单一起于 2026-12-03 去掉，号码作废不复用：
+/// 旧版前端可能还缓存着对它的处理，挪给别的错误会显示错的文案。
 #[derive(Debug, Clone, Copy)]
 pub enum AuthError {
     /// 回调地址不是本站的：防止把授权码换给别的站点。
@@ -9,8 +12,6 @@ pub enum AuthError {
     GoogleExchangeFailed,
     /// Google 账号邮箱未验证。
     EmailUnverified,
-    /// 邮箱不在允许名单里。
-    EmailNotAllowed,
     /// 服务端没配 Google 凭据。
     GoogleNotConfigured,
     /// 账号已被删除（软删除）：同一个 Google 账号再登录不复活、也不另建新号。
@@ -32,11 +33,6 @@ impl From<AuthError> for ApiError {
                 40102,
                 "ERR_AUTH_EMAIL_UNVERIFIED",
                 "This Google account's email is not verified.",
-            ),
-            AuthError::EmailNotAllowed => ApiError::business(
-                40301,
-                "ERR_AUTH_EMAIL_NOT_ALLOWED",
-                "This account is not allowed to sign in to this instance.",
             ),
             AuthError::AccountDeleted => {
                 ApiError::business(40302, "ERR_AUTH_ACCOUNT_DELETED", "This account has been deleted.")

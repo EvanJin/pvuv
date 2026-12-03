@@ -47,8 +47,6 @@ pub struct AuthConfig {
     pub app_base_url: String,
     /// 会话 cookie 是否带 `Secure`。线上 https 必须为 true；本地 http 开发设 false，否则浏览器不存。
     pub cookie_secure: bool,
-    /// 允许登录的邮箱，逗号分隔、大小写不计；留空 = 任何验证过邮箱的 Google 账号都能登录。
-    pub allowed_emails: String,
     /// 会话有效期（天）。
     pub session_days: i64,
 }
@@ -131,23 +129,11 @@ impl PostgresConfig {
     }
 }
 
-impl AuthConfig {
-    /// 规范化后的允许邮箱名单；空表示不限制。
-    pub fn allowed_emails(&self) -> Vec<String> {
-        self.allowed_emails
-            .split(',')
-            .map(|email| email.trim().to_ascii_lowercase())
-            .filter(|email| !email.is_empty())
-            .collect()
-    }
-}
-
 impl Default for AuthConfig {
     fn default() -> Self {
         Self {
             app_base_url: "http://localhost:5393".to_owned(),
             cookie_secure: true,
-            allowed_emails: String::new(),
             session_days: 30,
         }
     }

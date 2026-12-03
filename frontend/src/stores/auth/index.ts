@@ -6,8 +6,11 @@ import { AuthRepository } from '@/repositories/auth/auth.repository';
 import { AuthErrorCode, type User } from '@/repositories/auth/schema';
 import { GoogleOAuth } from '@/stores/auth/google-oauth';
 
-/** 登录失败的几种情况，与设计稿 02c–02e 一一对应（登录页按它挑文案）。 */
-export type SignInError = 'notAllowed' | 'unverified' | 'googleFailed' | 'unconfigured';
+/**
+ * 登录失败的几种情况，与设计稿 02d–02e 对应（登录页按它挑文案）。
+ * 设计稿的 02c「Not allowed」已作废：2026-12-03 起任何 Google 账号都能登录，后端不再有允许名单。
+ */
+export type SignInError = 'unverified' | 'googleFailed' | 'unconfigured';
 
 /**
  * 身份没确认下来：`/auth/me` 传输失败（服务器没响应、断网），不是「没登录」（`resolved` 仍为 false）。
@@ -102,8 +105,6 @@ export class AuthStore {
 
   private static errorOf(code: number): SignInError {
     switch (code) {
-      case AuthErrorCode.EMAIL_NOT_ALLOWED:
-        return 'notAllowed';
       case AuthErrorCode.EMAIL_UNVERIFIED:
         return 'unverified';
       case AuthErrorCode.GOOGLE_UNCONFIGURED:

@@ -9,13 +9,9 @@ import { useStores } from '@/stores';
 import type { SignInError } from '@/stores/auth';
 import { GoogleOAuth } from '@/stores/auth/google-oauth';
 
-/** 各失败种类的说法（设计稿 02c–02e）：发生了什么 + 能做什么。 */
+/** 各失败种类的说法（设计稿 02d–02e；02c「Not allowed」随允许名单一起去掉）：发生了什么 + 能做什么。 */
 class SignInCopy {
   static readonly ERRORS: Record<SignInError, { title: string; body: string }> = {
-    notAllowed: {
-      title: 'This account can’t sign in here',
-      body: `This ${SiteConfig.NAME} instance only accepts accounts its owner has listed. Ask them to add your email, or sign in with a different Google account.`,
-    },
     unverified: {
       title: 'This Google account’s email isn’t verified',
       body: 'Verify your email with Google first, or use a different account.',
@@ -33,7 +29,7 @@ class SignInCopy {
 
 /**
  * 登录（设计稿 02）：只有 Google（2026-12-02 产品负责人「我们自己接入 Google oauth」），第一次登录即建号。
- * 状态：02 默认 · 02a 正在跳去 Google（顶部进度条）· 02c–02e 回调页带回的失败（`?error=`），或本地没配 client_id 时直接 02e。
+ * 状态：02 默认 · 02a 正在跳去 Google（顶部进度条）· 02d–02e 回调页带回的失败（`?error=`），或本地没配 client_id 时直接 02e。
  */
 const Login = observer(() => {
   const { auth } = useStores();
@@ -79,7 +75,7 @@ const Login = observer(() => {
             {redirecting ? 'Opening Google…' : 'Continue with Google'}
           </button>
           <p className="m-0 text-xs leading-normal text-muted">
-            We only read your name, email and profile picture. This instance’s owner may limit who can sign in.
+            We only read your name, email and profile picture.
           </p>
         </Card>
       </main>

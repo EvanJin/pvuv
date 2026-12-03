@@ -12,7 +12,7 @@ export interface LoginSearch {
  * 路由守卫（判断放在拥有「是否登录」这个事实的地方：路由进入前，而不是每个页面开头各判一次）。
  */
 export class RouteGuards {
-  private static readonly ERRORS: readonly SignInError[] = ['notAllowed', 'unverified', 'googleFailed', 'unconfigured'];
+  private static readonly ERRORS: readonly SignInError[] = ['unverified', 'googleFailed', 'unconfigured'];
 
   /**
    * 控制台：等身份确认。

@@ -62,7 +62,6 @@ services:
     # UVMETER_SERVER__LISTEN       0.0.0.0:15200（容器内外同号）。
     # UVMETER_AUTH__APP_BASE_URL   前端地址，校验 OAuth 回调地址用，本地是 http://localhost:5393。
     # UVMETER_AUTH__COOKIE_SECURE  本地 http 必须是 false，否则浏览器不存会话 cookie。
-    # UVMETER_AUTH__ALLOWED_EMAILS 允许登录的邮箱（逗号分隔）；留空 = 任何 Google 账号都能登录。
     # UVMETER_GOOGLE__CLIENT_ID / UVMETER_GOOGLE__CLIENT_SECRET
     #                           Google OAuth 凭据。授权回调地址要在 Google 控制台登记
     #                           {APP_BASE_URL}/oauth/callback。

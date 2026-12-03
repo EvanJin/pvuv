@@ -22,6 +22,5 @@ export class AuthErrorCode {
   static readonly REDIRECT_INVALID = 40001;
   static readonly GOOGLE_EXCHANGE = 40101;
   static readonly EMAIL_UNVERIFIED = 40102;
-  static readonly EMAIL_NOT_ALLOWED = 40301;
   static readonly GOOGLE_UNCONFIGURED = 50301;
 }

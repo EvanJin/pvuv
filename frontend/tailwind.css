@@ -1,6 +1,9 @@
 /*
- * Uvmeter 的令牌：与设计稿 Flow v1 Kit 画板（方向 A · Night console，2026-12-02 产品负责人选定）一一对应。
+ * Uvmeter 的令牌：与设计稿 Flow v2 的 KitV2 画板（配色 E · Violet night，2026-12-03 产品负责人「配色选 E」）一一对应。
  * 组件里只用这些令牌生成的类（bg-surface、text-muted、border-line…），不写字面量颜色。新令牌先进 Kit，再进这里。
+ *
+ * 与 v1（亮绿 #C6F432）最大的不同：主色紫 `brand` 只当**填充**（主按钮、进度条、通知胶囊，上面白字 4.8:1）；
+ * 它在深底上当小字对比度不够，所以链接、kicker、当前导航项一律用 `brand-text`（7.1:1）。写 `text-brand` 就是用错了。
  *
  * 字体自托管（@fontsource）：不用 Google Fonts —— 一个讲隐私的统计产品，不该把每个访客的 IP 交给第三方字体服务。
  */
@@ -15,41 +18,55 @@
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* 中性色：按用途命名（Kit 01） */
-  --color-ground: #0e1116;
-  --color-surface: #161b22;
-  --color-raised: #2e3440;
-  --color-line: #262c36;
-  --color-line2: #1f242c;
-  --color-field: #3a414d;
-  --color-ink: #f5f6f7;
-  --color-body: #c9cdd3;
-  --color-muted: #9ba3af;
-  /* 浅色浮层（图表提示）上的次要字 */
-  --color-muted-on-ink: #5b6270;
-  /* 代码块底色 */
-  --color-code: #0b0e13;
+  /* 中性色：按用途命名（KitV2 01）；对比度都是对 ground 算的 */
+  --color-ground: #100e17;
+  --color-surface: #1a1724;
+  --color-raised: #2e2a3b;
+  --color-line: #2c2838;
+  --color-line2: #221f2d;
+  --color-field: #3d3850;
+  --color-ink: #f3f1f8;
+  --color-body: #c6c2d3;
+  --color-muted: #a09cb0;
+  /* ink 底（确认按钮、图表提示）上的字，与 ground 同色（17.1:1） */
+  --color-on-ink: #100e17;
+  /* 浅色浮层（图表提示）上的次要字（对 ink 6.0:1）。Kit 没列，按 v1 的用法在 E 的色相里取 */
+  --color-muted-on-ink: #5e5970;
+  /* 代码块底与字（设计稿 v2 的 pre：#0B0A10 底、#E9EAEC 字，16.4:1） */
+  --color-code: #0b0a10;
+  --color-code-ink: #e9eaec;
+  /* 输入框占位字（设计稿 MainV2 的 ::placeholder）；占位字不是内容，WCAG 不要求 4.5:1 */
+  --color-placeholder: #6e6980;
 
-  /* 唯一主色：只给主操作与链接 */
-  --color-brand: #c6f432;
-  --color-brand-h: #b3e01f;
-  --color-on-brand: #0e1116;
-  --color-brand-bg: #1e2a12;
+  /* 唯一主色：只当填充（主操作、进度条、通知），上面的字用 on-brand */
+  --color-brand: #7c4dff;
+  --color-brand-h: #6a3bf0;
+  --color-on-brand: #ffffff;
+  /* 主色当文字：链接、kicker、当前导航（7.1:1）；悬停更亮 */
+  --color-brand-text: #a88bff;
+  --color-brand-text-h: #bba3ff;
+  /* 主色浅底（头像、提示块）与它上面的字（9.2:1） */
+  --color-brand-bg: #231a3d;
+  --color-brand-soft: #c9b8ff;
 
   /* 语义色：每个配一对浅底 / 深字 */
   --color-red: #f87171;
-  --color-red-bg: #2a1416;
-  --color-red-line: #5a2a2e;
+  --color-red-bg: #2a1420;
+  /* 描边小标签（ALWAYS BOT）的边：Kit 没列，取 red 与 surface 之间、E 的偏紫红 */
+  --color-red-line: #5a2838;
   --color-amber: #f5c26b;
   --color-amber-bg: #2a2110;
   --color-blue: #93b4ff;
   --color-blue-bg: #18233a;
 
-  /* 判定色：保留给数据，dataviz 按深色底 #161B22 校验通过（Kit 02），不用于界面 */
-  --color-verdict-clean: #4c8dff;
-  --color-verdict-suspect: #c98a2b;
-  --color-verdict-bot: #e0567c;
-  --color-verdict-crawler: #9277e6;
+  /*
+   * 判定色：保留给数据，不用于界面。dataviz 校验器按卡片底 #1A1724（深色模式）六项全过（KitV2 02，2026-12-03）：
+   * 第二轮评审板上那组（青 · 琥珀 · 红 · 灰）亮度带与色度下限没过，重新取的这四个；爬虫是灰紫不是灰——纯灰过不了色度下限。
+   */
+  --color-verdict-clean: #26b596;
+  --color-verdict-suspect: #cc8e27;
+  --color-verdict-bot: #ec5a8c;
+  --color-verdict-crawler: #9a8bd6;
 
   /* 圆角阶梯：输入 10 · 按钮 12 · 卡片 16 · 弹窗 22 */
   --radius-input: 10px;
@@ -71,10 +88,14 @@
     @apply bg-ground text-body font-sans antialiased;
   }
   a {
-    @apply text-brand;
+    @apply text-brand-text;
   }
   a:hover {
-    @apply text-brand-h;
+    @apply text-brand-text-h;
+  }
+  /* 正文里的行内代码（安装指南、条款里的 cookie 名），照设计稿 v2 的 code 样式 */
+  :not(pre) > code {
+    @apply rounded-md bg-line2 px-1.5 py-px font-mono text-[0.9em] text-ink;
   }
 }
 

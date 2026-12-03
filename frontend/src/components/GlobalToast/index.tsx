@@ -2,7 +2,7 @@ import { observer } from 'mobx-react';
 import { useStores } from '@/stores';
 
 /**
- * 全站通知（设计稿 shell · Toast）：顶部居中的亮绿胶囊 + ✕，停留规则在 `UIStore`。挂在根路由上，换页不消失。
+ * 全站通知（设计稿 shell · Toast）：顶部居中的主色胶囊（配色 E：紫底白字）+ ✕，停留规则在 `UIStore`。挂在根路由上，换页不消失。
  */
 export const GlobalToast = observer(() => {
   const { ui } = useStores();
@@ -20,7 +20,7 @@ export const GlobalToast = observer(() => {
         type="button"
         aria-label="Close"
         onClick={ui.closeToast}
-        className="grid size-6 cursor-pointer place-items-center rounded-full bg-black/10 text-xs text-on-brand"
+        className="grid size-6 cursor-pointer place-items-center rounded-full bg-black/20 text-xs text-on-brand"
       >
         ✕
       </button>

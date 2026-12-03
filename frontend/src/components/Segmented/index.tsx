@@ -21,8 +21,9 @@ export const Segmented = <T extends string | number>({ label, options, value, on
         aria-pressed={option.value === value}
         onClick={() => onPick(option.value)}
         className={Cx.join(
-          'min-h-9 cursor-pointer rounded-[9px] px-3.5 text-[13px] font-semibold text-ink',
-          option.value === value ? 'bg-raised' : 'bg-transparent',
+          'min-h-9 cursor-pointer rounded-[9px] px-3.5 text-[13px] font-semibold',
+          // 未选中项用 muted（Flow v2 的分段切换：07 月 / 年、06 站点），选中项 raised 底 + ink 字
+          option.value === value ? 'bg-raised text-ink' : 'bg-transparent text-muted hover:text-ink',
         )}
       >
         {option.label}

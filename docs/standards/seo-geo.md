@@ -52,6 +52,12 @@
 
 | 地址 | 主词 | 结构化数据 | 选词存档 |
 | --- | --- | --- | --- |
-| `/` | AdSense invalid traffic protection（次词 self-hosted web analytics with bot detection 放功能区与 FAQ） | SoftwareApplication、FAQPage | `docs/seo/2026-12-02-serp.md` |
+| `/` | AdSense invalid traffic protection（次词 web analytics with bot detection 放功能区与 FAQ；Flow v2 去掉了 self-hosted，不做自托管） | SoftwareApplication（无 offers）、FAQPage | `docs/seo/2026-12-02-serp.md` |
+| `/docs/install-analytics-script` | add analytics script to website（长尾 track custom events javascript · single page app pageviews · exclude bot traffic 各一个 H2） | TechArticle、BreadcrumbList | `docs/seo/2026-12-03-docs-pricing-serp.md` |
+| `/pricing` | 品牌导航（Uvmeter pricing；title 带 bot-filtered web analytics） | SoftwareApplication（每个付费价一条 Offer）、FAQPage（计费问答只在这里）、BreadcrumbList | `docs/seo/2026-12-03-docs-pricing-serp.md` |
+| `/terms`、`/privacy` | 无（法律文件，只求可收录、可被引用） | BreadcrumbList | — |
 
-已知待办：首页 meta description 177 字符，构建检查给警告（搜索结果约截在 160）。改它是改对外文案，等用户定。
+FAQPage 全站两组、互不重叠：首页是产品问答，定价页是计费问答。价格与套餐数字只在 `frontend/src/core/billing/plan-catalog.ts`。
+
+⚠ `/terms`、`/privacy`（以及定价页、指南里写到的 200% 上限与邮件提醒）承诺了尚未实现的能力，清单在 `frontend/src/pages/Legal/content.ts`
+文件头：这些页面要与那些能力**同版上线**，发版核对时逐条确认。

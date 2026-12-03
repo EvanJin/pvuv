@@ -32,6 +32,8 @@ export class DateFormat {
     timeZone: 'UTC',
   });
   private static readonly ADDED = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  private static readonly CALENDAR = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  private static readonly CALENDAR_LONG = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
   /** `2026-12-02` → `Dec 2`。 */
   static shortDay(isoDate: string): string {
@@ -46,5 +48,18 @@ export class DateFormat {
   /** 时间戳 → `Nov 18, 2026`。 */
   static added(timestamp: string): string {
     return DateFormat.ADDED.format(new Date(timestamp));
+  }
+
+  /**
+   * 日历日 → `Dec 3, 2026`（公开页的「Updated」）。按 UTC 格式化：预渲染机器与读者的时区不同，按本地时区会差一天、水合时还会对不上。
+   * @param isoDate `YYYY-MM-DD`
+   */
+  static calendarDay(isoDate: string): string {
+    return DateFormat.CALENDAR.format(new Date(`${isoDate}T00:00:00Z`));
+  }
+
+  /** 同上，月份写全：`December 3, 2026`（条款与隐私的「Last updated」）。 */
+  static calendarDayLong(isoDate: string): string {
+    return DateFormat.CALENDAR_LONG.format(new Date(`${isoDate}T00:00:00Z`));
   }
 }

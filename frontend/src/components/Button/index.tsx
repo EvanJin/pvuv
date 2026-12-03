@@ -15,7 +15,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 /**
  * 按钮（设计稿 Kit 04 · Btn）。
  *
- * - `primary`：亮绿底深字，**一屏只放一个**；
+ * - `primary`：紫底白字（配色 E），**一屏只放一个**；
  * - `ghost`：次要操作；
  * - `ink`：确认不可逆操作（删除确认框里），刻意不用主色；
  * - `danger`：打开危险操作的入口（「Delete site…」）。
@@ -30,8 +30,9 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export class ButtonStyle {
   static readonly KIND: Record<ButtonKind, string> = {
     primary: 'bg-brand text-on-brand hover:bg-brand-h font-semibold',
-    ghost: 'bg-surface text-ink border border-field hover:bg-line2 font-semibold',
-    ink: 'bg-ink text-on-brand hover:bg-body font-semibold',
+    // 悬停用 raised（Flow v2 的 `.uv-btn-ghost:hover`）：配色 E 的 line2 与 surface 太接近，悬停看不出变化
+    ghost: 'bg-surface text-ink border border-field hover:bg-raised font-semibold',
+    ink: 'bg-ink text-on-ink hover:bg-body font-semibold',
     danger: 'bg-surface text-red border border-red hover:bg-red-bg font-semibold',
   };
   static readonly SIZE: Record<ButtonSize, string> = {

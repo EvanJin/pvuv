@@ -15,7 +15,17 @@ import type { PrerenderRoute } from './domain';
  * ⚠️ 本文件被 `vite.config.ts` 直接引用：不 import `@/…`（Vite 打包配置文件时不认 tsconfig 的 paths），路径写字面量。
  */
 export class PrerenderRoutes {
-  static readonly ALL: readonly PrerenderRoute[] = [{ path: '/', h1: 'required' }];
+  /**
+   * lastmod 只写真知道哪天变的：安装指南、定价、条款、隐私都是 2026-12-03 写成的（各页 `seo.ts` / `LegalContent` 的 UPDATED，改文时一起改）；
+   * 首页文案常随版本小改，不写。
+   */
+  static readonly ALL: readonly PrerenderRoute[] = [
+    { path: '/', h1: 'required' },
+    { path: '/docs/install-analytics-script', h1: 'required', lastmod: '2026-12-03' },
+    { path: '/pricing', h1: 'required', lastmod: '2026-12-03' },
+    { path: '/terms', h1: 'required', lastmod: '2026-12-03' },
+    { path: '/privacy', h1: 'required', lastmod: '2026-12-03' },
+  ];
 
   /** 给 `vite.config.ts` 的 `pages`。 */
   static paths(): string[] {

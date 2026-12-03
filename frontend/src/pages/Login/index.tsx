@@ -20,9 +20,10 @@ class SignInCopy {
       title: 'Google sign-in didn’t finish',
       body: 'The sign-in link expired or was already used. Nothing was changed. Try again.',
     },
+    // Flow v2 改了说法：Uvmeter 是托管服务、不做自托管（2026-12-03），用户不是「运行这个实例的人」，不该叫他去配凭据
     unconfigured: {
-      title: 'Google sign-in isn’t set up yet',
-      body: 'The server is missing its Google credentials. If you run this instance, add them and restart; see the deploy guide.',
+      title: 'Sign-in isn’t working right now',
+      body: `This is on our side, not your account. Try again in a few minutes, or email ${SiteConfig.SUPPORT_EMAIL} if it keeps happening.`,
     },
   };
 }
@@ -30,6 +31,7 @@ class SignInCopy {
 /**
  * 登录（设计稿 02）：只有 Google（2026-12-02 产品负责人「我们自己接入 Google oauth」），第一次登录即建号。
  * 状态：02 默认 · 02a 正在跳去 Google（顶部进度条）· 02d–02e 回调页带回的失败（`?error=`），或本地没配 client_id 时直接 02e。
+ * Flow v2（2026-12-03）：卡片底部链出 Terms / Privacy；02e 改成托管服务的说法（「我们这边的问题」）。
  */
 const Login = observer(() => {
   const { auth } = useStores();
@@ -66,7 +68,7 @@ const Login = observer(() => {
             type="button"
             onClick={start}
             disabled={redirecting || !auth.google.configured}
-            className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-btn border border-ink bg-ink text-[15px] font-semibold text-on-brand hover:bg-body disabled:cursor-default disabled:opacity-60"
+            className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-btn border border-ink bg-ink text-[15px] font-semibold text-on-ink hover:bg-body disabled:cursor-default disabled:opacity-60"
           >
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
               <circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -74,8 +76,10 @@ const Login = observer(() => {
             </svg>
             {redirecting ? 'Opening Google…' : 'Continue with Google'}
           </button>
+          {/* 设计稿 02（Flow v2）：登录即接受条款与隐私政策，所以在按钮下面链出两份文件 */}
           <p className="m-0 text-xs leading-normal text-muted">
-            We only read your name, email and profile picture.
+            We only read your name, email and profile picture. By continuing you agree to the <Link to="/terms">Terms</Link> and{' '}
+            <Link to="/privacy">Privacy Policy</Link>.
           </p>
         </Card>
       </main>

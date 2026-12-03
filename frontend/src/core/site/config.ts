@@ -15,11 +15,13 @@ export class SiteConfig {
    * 显示写法是「Uvmeter」；技术标识符（域名、Worker 名、`window.uvmeter`）一律全小写 `uvmeter`。
    */
   static readonly NAME = 'Uvmeter';
+  /** 对外联系邮箱（2026-12-03 产品负责人定，条款与隐私的联系方式、页脚、各处「出问题时找我们」都用它）。 */
+  static readonly SUPPORT_EMAIL = 'support@uvmeter.ai';
   static readonly INGEST_ORIGIN = process.env.UVMETER_APP_INGEST_ORIGIN || 'https://in.uvmeter.ai';
   static readonly GOOGLE_CLIENT_ID = process.env.UVMETER_APP_GOOGLE_CLIENT_ID || '';
   static readonly SELF_SITE_ID = process.env.UVMETER_APP_SELF_SITE_ID || '';
   /** 浏览器地址栏 / 手机状态栏颜色 = 页面底色 ground。 */
-  static readonly THEME_COLOR = '#0e1116';
+  static readonly THEME_COLOR = '#100e17';
 }
 
 /** 站点的嵌入代码：一行 script，上报地址由 insight.js 取自己的源（设计稿 03g 的决定，SDK 照此实现）。 */

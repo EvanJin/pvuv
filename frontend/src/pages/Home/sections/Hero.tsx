@@ -1,10 +1,11 @@
 import { ButtonStyle } from '@/components/Button';
 import { Kicker } from '@/components/Card';
 import { Tag } from '@/components/Tag';
+import { PlanCatalog } from '@/core/billing/plan-catalog';
 import { LlmsMarkup } from '@/core/prerender/domain';
 import { SiteConfig } from '@/core/site/config';
 import { VerdictMeta } from '@/core/stats/verdict';
-import EntryLink from '@/pages/Home/sections/EntryLink';
+import EntryLink from '@/layouts/PublicLayout/EntryLink';
 
 /** 首屏示意卡的数（明确标 SAMPLE DATA，不冒充真实客户数据）。 */
 class HeroSample {
@@ -17,7 +18,7 @@ class HeroSample {
 }
 
 /**
- * 首屏：唯一的 H1（主词）+ 第一段直接回答「怎么防」+ 主按钮；右边是一张示意卡（标 SAMPLE DATA），硬阴影是品牌色。
+ * 首屏：唯一的 H1（主词）+ 第一段直接回答「怎么防」+ 主按钮；右边是一张示意卡（标 SAMPLE DATA），硬阴影是主色（brand 填充色）。
  */
 const Hero = () => (
   <section className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-6 pt-[72px] pb-14">
@@ -38,7 +39,10 @@ const Hero = () => (
           See how it works
         </a>
       </div>
-      <p className="m-0 text-[13px] text-muted">One script tag. Data stays in your own Cloudflare account and database.</p>
+      {/* v2：不做自托管（2026-12-03），v1 这句「数据在你自己的 Cloudflare 账号和数据库」作废，改报免费额度 */}
+      <p className="m-0 text-[13px] text-muted">
+        One script tag. Free up to {PlanCatalog.pageviewsText(PlanCatalog.free())} human pageviews a month — no card.
+      </p>
     </div>
 
     {/* 示意卡整块不进 Markdown 版（LlmsMarkup）：假数字读成文字，AI 引擎会当成真实数据引用 */}

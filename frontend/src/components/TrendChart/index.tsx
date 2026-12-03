@@ -103,7 +103,7 @@ export const TrendChart: React.FC<{ points: DailyPoint[] }> = ({ points }) => {
                 {hover === i ? (
                   <span
                     role="tooltip"
-                    className="absolute bottom-[calc(100%+8px)] left-1/2 z-10 flex -translate-x-1/2 flex-col gap-1 rounded-input bg-ink px-3 py-2.5 text-xs whitespace-nowrap text-on-brand shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+                    className="absolute bottom-[calc(100%+8px)] left-1/2 z-10 flex -translate-x-1/2 flex-col gap-1 rounded-input bg-ink px-3 py-2.5 text-xs whitespace-nowrap text-on-ink shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
                   >
                     <span className="font-mono text-[11px] text-muted-on-ink">{DateFormat.longDay(bar.point.date)}</span>
                     <span className="flex items-center gap-1.5">

@@ -36,7 +36,7 @@ const Sidebar = observer(() => {
         onClick={newSite}
         className="mb-2 flex cursor-pointer items-center gap-2.5 rounded-input border border-field px-3 py-2.5 text-left text-sm font-medium text-ink hover:border-brand"
       >
-        <span aria-hidden="true" className="text-base leading-none text-brand">
+        <span aria-hidden="true" className="text-base leading-none text-brand-text">
           +
         </span>
         New site
@@ -85,7 +85,7 @@ const Sidebar = observer(() => {
                   to="/sites/$siteId"
                   params={{ siteId: site.site_id }}
                   aria-current={!onSettings ? 'page' : undefined}
-                  className={Cx.join('rounded-lg px-3 py-[7px] text-[13px] no-underline', !onSettings ? 'text-brand' : 'text-muted')}
+                  className={Cx.join('rounded-lg px-3 py-[7px] text-[13px] no-underline', !onSettings ? 'text-brand-text' : 'text-muted')}
                 >
                   Dashboard
                 </Link>
@@ -93,7 +93,7 @@ const Sidebar = observer(() => {
                   to="/sites/$siteId/settings"
                   params={{ siteId: site.site_id }}
                   aria-current={onSettings ? 'page' : undefined}
-                  className={Cx.join('rounded-lg px-3 py-[7px] text-[13px] no-underline', onSettings ? 'text-brand' : 'text-muted')}
+                  className={Cx.join('rounded-lg px-3 py-[7px] text-[13px] no-underline', onSettings ? 'text-brand-text' : 'text-muted')}
                 >
                   Settings &amp; code
                 </Link>

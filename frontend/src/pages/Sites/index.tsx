@@ -79,7 +79,7 @@ const Sites = observer(() => {
               </div>
               <div className="flex justify-between text-xs text-muted">
                 <span>Added {DateFormat.added(site.created_at)}</span>
-                <span className="font-semibold text-brand">Open dashboard →</span>
+                <span className="font-semibold text-brand-text">Open dashboard →</span>
               </div>
             </Link>
           ))}

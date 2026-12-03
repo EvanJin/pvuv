@@ -55,7 +55,7 @@ const TopStrip = observer(() => {
         {auth.user?.avatar_url ? (
           <img src={auth.user.avatar_url} alt="" referrerPolicy="no-referrer" className="size-8 rounded-full" />
         ) : (
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-brand-bg text-xs font-bold text-brand">
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-brand-bg text-xs font-bold text-brand-soft">
             {auth.initials}
           </span>
         )}

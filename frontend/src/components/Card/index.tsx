@@ -20,7 +20,7 @@ export const Kicker: React.FC<{ children: React.ReactNode; tone?: 'brand' | 'mut
   <span
     className={Cx.join(
       'font-mono text-[10px] tracking-[0.12em] uppercase',
-      tone === 'brand' ? 'text-brand' : tone === 'red' ? 'text-red' : 'text-muted',
+      tone === 'brand' ? 'text-brand-text' : tone === 'red' ? 'text-red' : 'text-muted',
     )}
   >
     {children}

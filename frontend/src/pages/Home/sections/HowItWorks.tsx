@@ -1,13 +1,23 @@
+import { Link } from '@tanstack/react-router';
+import type React from 'react';
 import { Tag } from '@/components/Tag';
 import SectionHeading from '@/pages/Home/sections/SectionHeading';
 
-/** 三步。第 3 步（广告防护）还没做，标 SOON，不承诺版本。 */
+/**
+ * 三步。第 3 步（广告防护）还没做，标 SOON，不承诺版本。
+ * Flow v2：第 1 步不再说「no cookies banner tricks」（insight.js 确实种一个一方 cookie，见隐私政策），改为链到安装指南。
+ */
 class HowSteps {
-  static readonly STEPS: ReadonlyArray<{ n: string; title: string; text: string; soon?: boolean }> = [
+  static readonly STEPS: ReadonlyArray<{ n: string; title: string; text: React.ReactNode; soon?: boolean }> = [
     {
       n: '01',
       title: 'Add one script tag',
-      text: 'Paste the snippet into your site’s head. It reports pageviews and a few yes/no browser signals — no raw fingerprints.',
+      text: (
+        <>
+          Paste the snippet into your site’s head. It reports pageviews and a few yes/no browser signals — never raw fingerprints. The{' '}
+          <Link to="/docs/install-analytics-script">install guide</Link> covers every setup.
+        </>
+      ),
     },
     {
       n: '02',
@@ -35,7 +45,7 @@ const HowItWorks = () => (
         {HowSteps.STEPS.map((step) => (
           <div key={step.n} className="flex flex-col gap-2.5 rounded-card border border-line bg-ground p-6">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-brand">{step.n}</span>
+              <span className="font-mono text-xs text-brand-text">{step.n}</span>
               {step.soon ? <Tag>Soon</Tag> : null}
             </div>
             <h3 className="m-0 font-display text-xl font-bold text-ink">{step.title}</h3>

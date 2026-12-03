@@ -13,7 +13,7 @@ interface FieldMeta {
 export class FieldStyle {
   static control(error?: string | null): string {
     return Cx.join(
-      'w-full rounded-input border bg-ground px-3 py-[11px] text-sm text-ink placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-brand/40',
+      'w-full rounded-input border bg-ground px-3 py-[11px] text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-brand/40',
       error ? 'border-red' : 'border-field',
     );
   }

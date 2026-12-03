@@ -5,6 +5,17 @@
  * 新加 / 改一条路由时两处一起改（`src/routes/` 与这里），地址逐字一致；`bun run routes:check`（在 `bun run lint` 里）机械核对。
  * `:siteId` 是一段参数。公开页（`/`）也列在这里：它是文件，Worker 本来就直出，列上是为了这份清单就是「全部地址」。
  */
-const routes: readonly string[] = ['/', '/login', '/oauth/callback', '/sites', '/sites/:siteId', '/sites/:siteId/settings'];
+const routes: readonly string[] = [
+  '/',
+  '/docs/install-analytics-script',
+  '/pricing',
+  '/terms',
+  '/privacy',
+  '/login',
+  '/oauth/callback',
+  '/sites',
+  '/sites/:siteId',
+  '/sites/:siteId/settings',
+];
 
 export default routes;

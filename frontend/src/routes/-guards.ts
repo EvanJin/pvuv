@@ -1,5 +1,5 @@
 import { redirect } from '@tanstack/react-router';
-import type { SignInError } from '@/stores/auth';
+import { ServerUnreachableError, type SignInError } from '@/stores/auth';
 import type { RouterContext } from '@/routes/-domain';
 
 /** `/login` 的查询参数：登录后回到哪（站内路径）、上一次失败的原因（回调页带过来）。 */
@@ -14,12 +14,19 @@ export interface LoginSearch {
 export class RouteGuards {
   private static readonly ERRORS: readonly SignInError[] = ['notAllowed', 'unverified', 'googleFailed', 'unconfigured'];
 
-  /** 控制台：等身份确认；没登录 → `/login?redirect=当前地址`（replace，不在历史里留一格）。 */
+  /**
+   * 控制台：等身份确认。
+   * - 服务器没响应 → 抛 `ServerUnreachableError`（重试会重新确认身份）；
+   * - 没登录 → 提示「Sign in to see your sites」（设计稿 Main：游客进控制台）并送去 `/login?redirect=当前地址`
+   *   （replace，不在历史里留一格）。
+   */
   static async requireSignIn({ context, location }: { context: RouterContext; location: { href: string } }): Promise<void> {
-    await context.stores.auth.ensureResolved();
-    if (!context.stores.auth.isLoggedIn) {
-      throw redirect({ to: '/login', search: { redirect: location.href }, replace: true });
-    }
+    const { auth, ui } = context.stores;
+    await auth.ensureResolved();
+    if (!auth.resolved) throw new ServerUnreachableError();
+    if (auth.isLoggedIn) return;
+    ui.toast('Sign in to see your sites');
+    throw redirect({ to: '/login', search: { redirect: location.href }, replace: true });
   }
 
   /** 登录页：已登录的人直接送去控制台（或 redirect 指的地方）。 */

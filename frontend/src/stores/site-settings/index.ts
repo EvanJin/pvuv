@@ -15,7 +15,13 @@ import { UIStore } from '@/stores/ui';
 @injectable()
 export class SiteSettingsStore {
   readonly state = new RequestState<'save' | 'remove'>();
+  /** 保存失败（挂在 Site 表单里）。 */
   error: SiteFormError | null = null;
+  /**
+   * 删除失败（挂在「Delete this site」卡片里）。与保存失败分开：两者后果不同 ——
+   * 保存失败是「旧域名照常生效」，删除失败是「站点还在、照常采集」，套同一句话会误导。
+   */
+  removeError: SiteFormError | null = null;
   confirmOpen = false;
 
   constructor(
@@ -54,8 +60,9 @@ export class SiteSettingsStore {
     this.confirmOpen = false;
   }
 
-  /** 删除。成功返回 true，由页面跳回站点列表；失败把原因放进 `error`、关掉确认框。 */
+  /** 删除。成功返回 true，由页面跳回站点列表；失败把原因放进 `removeError`、关掉确认框。 */
   async remove(site: Site): Promise<boolean> {
+    this.removeError = null;
     const res = await this.state.run('remove', () => this.repo.remove(site.site_id));
     if (res && this.http.isOk(res)) {
       this.sites.drop(site.site_id);
@@ -67,13 +74,14 @@ export class SiteSettingsStore {
     }
     runInAction(() => {
       this.confirmOpen = false;
-      this.error = SiteFormErrors.of(res);
+      this.removeError = SiteFormErrors.of(res);
     });
     return false;
   }
 
   dispose(): void {
     this.error = null;
+    this.removeError = null;
     this.confirmOpen = false;
     this.state.reset();
   }

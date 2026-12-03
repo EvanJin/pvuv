@@ -10,6 +10,17 @@ import { GoogleOAuth } from '@/stores/auth/google-oauth';
 export type SignInError = 'notAllowed' | 'unverified' | 'googleFailed' | 'unconfigured';
 
 /**
+ * 身份没确认下来：`/auth/me` 传输失败（服务器没响应、断网），不是「没登录」（`resolved` 仍为 false）。
+ * 控制台的登录守卫抛它，控制台路由的 `errorComponent` 接住给重试，而不是把已登录的人错送去登录页。
+ */
+export class ServerUnreachableError extends Error {
+  constructor() {
+    super('server unreachable while confirming the session');
+    this.name = 'ServerUnreachableError';
+  }
+}
+
+/**
  * 登录态与当前用户。会话级，刻意没有 `dispose`（页面卸载时清掉登录态，顶条会当场变成未登录）。
  *
  * 身份只在浏览器里确认（`ensureResolved`，单飞）：控制台路由的 `beforeLoad` 等它，确认完没登录就送去 `/login`。

@@ -19,6 +19,12 @@ export interface DashboardData {
 export type DashboardStatus = 'loading' | 'ready' | 'empty' | 'error';
 
 /**
+ * 04c 的两种原因，页面按它挑文案：`unreachable` = 传输层失败（http-client 的负数码：超时、断网，设计稿原文
+ * 「didn't answer in time」说的就是它）；`server` = 服务器答了但报错，不能也说成「没及时响应」。
+ */
+export type DashboardFailure = 'unreachable' | 'server';
+
+/**
  * 站点看板（设计稿 04）。页面级，有 `dispose`。
  *
  * 六个统计接口并发；任何一个失败就整体算「加载失败」并给重试（04c），而不是画半张看板 ——
@@ -33,6 +39,8 @@ export class DashboardStore {
   siteId: string | null = null;
   days = 7;
   status: DashboardStatus = 'loading';
+  /** `status === 'error'` 时的原因。 */
+  failure: DashboardFailure | null = null;
   data: DashboardData | null = null;
   /** 防止旧请求晚到覆盖新结果（快速切站点 / 切时间段时）。 */
   private ticket = 0;
@@ -53,6 +61,7 @@ export class DashboardStore {
     this.siteId = siteId;
     this.days = days;
     this.status = 'loading';
+    this.failure = null;
     const [overview, daily, pages, sources, quality, breakdown] = await Promise.all([
       this.repo.overview(siteId, days),
       this.repo.daily(siteId, days),
@@ -73,6 +82,9 @@ export class DashboardStore {
         !ok.isOk(breakdown)
       ) {
         this.status = 'error';
+        // 任一是传输层失败就说「没响应」：那时其余接口多半也是同样原因，重试是对的出路
+        const responses = [overview, daily, pages, sources, quality, breakdown];
+        this.failure = responses.some((res) => res.code < 0) ? 'unreachable' : 'server';
         this.data = null;
         return;
       }
@@ -100,6 +112,7 @@ export class DashboardStore {
     this.ticket++;
     this.siteId = null;
     this.status = 'loading';
+    this.failure = null;
     this.data = null;
   }
 

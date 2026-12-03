@@ -20,6 +20,17 @@ export class DomainList {
   }
 }
 
+/**
+ * 站点名称的长度上限，与后端 `SiteInput::MAX_NAME_LEN` 同值（`crates/uvmeter-server/src/modules/site/domain.rs`）。
+ *
+ * 只用作输入框的 `maxLength`，让人输不进超长的名字，不是前端再做一遍校验：
+ * 后端参数错误统一是 400 + 一句话，前端分不出是名称还是域名的错，所以一律挂在 Domains 下面（03d）；
+ * 把名称超长挡在输入阶段，挂到 Domains 下的就只剩域名的错。改上限时两边一起改。
+ */
+export class SiteNameLimit {
+  static readonly MAX = 64;
+}
+
 /** 表单提交失败时显示在哪里：参数不对（就地，挂在字段下）、边缘同步失败（表单顶部的提示条）、其他。 */
 export type SiteFormError = { kind: 'invalid'; message: string } | { kind: 'edge' } | { kind: 'other'; message: string };
 

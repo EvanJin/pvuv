@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router';
 import { observer } from 'mobx-react';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { Notice } from '@/components/Notice';
 import { Tag } from '@/components/Tag';
 import { DateFormat } from '@/core/format/number-format';
 import { SiteConfig } from '@/core/site/config';
@@ -10,6 +9,7 @@ import { useStores } from '@/stores';
 
 /**
  * 站点列表（设计稿 03）：标题栏右上「+ New site」；加载中画骨架（03a）；没有站点时是居中的空状态卡（03b）。
+ * 列表加载失败的提示 + 重试在控制台外壳（`ConsoleLayout`），这里失败时只是不画骨架。
  * 卡片上刻意不放每个站点的访客数（要每站一次统计请求；看板一点就到，设计稿 03 的决定）。
  */
 const Sites = observer(() => {
@@ -27,19 +27,6 @@ const Sites = observer(() => {
         </div>
         {sites.sites.length > 0 ? <Button onClick={sites.openCreate}>+ New site</Button> : null}
       </div>
-
-      {list.errorMsg && !sites.loaded ? (
-        <Notice
-          title="Couldn’t load your sites"
-          action={
-            <Button kind="ghost" onClick={sites.load}>
-              Try again
-            </Button>
-          }
-        >
-          {list.errorMsg}
-        </Notice>
-      ) : null}
 
       {loading ? (
         <div data-screen-label="03a Loading" aria-busy="true" className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">

@@ -52,13 +52,14 @@ const Sidebar = observer(() => {
             ▦
           </span>
           All sites
-          <span className="ml-auto font-mono text-[11px] text-muted">{sites.sites.length}</span>
+          {sites.loaded ? <span className="ml-auto font-mono text-[11px] text-muted">{sites.sites.length}</span> : null}
         </Link>
       </nav>
 
       <div className="mx-1.5 my-2.5 h-px bg-line" />
       <span className="px-3 pt-1 pb-1.5 font-mono text-[10px] tracking-[0.12em] text-muted">YOUR SITES</span>
-      {sites.sites.length === 0 ? <span className="px-3 py-1 text-[12.5px] text-muted">No sites yet</span> : null}
+      {/* 只有列表真的拿到了、而且是空的才说「没有站点」：加载中或加载失败时这么说是错的（失败的提示在外壳顶部） */}
+      {sites.loaded && sites.sites.length === 0 ? <span className="px-3 py-1 text-[12.5px] text-muted">No sites yet</span> : null}
       {sites.sites.map((site) => {
         const current = site.site_id === params.siteId;
         const domain =

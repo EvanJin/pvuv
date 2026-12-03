@@ -9,6 +9,7 @@ import { TextAreaField, TextField } from '@/components/Field';
 import { Notice } from '@/components/Notice';
 import { EmbedSnippet } from '@/core/site/config';
 import { useStores } from '@/stores';
+import { SiteNameLimit } from '@/stores/sites/domain';
 
 /**
  * 新建站点（设计稿 03c–03g）：一个弹窗两步 —— 1 名称 + 域名 → 2 嵌入代码。
@@ -71,7 +72,14 @@ const NewSiteDialog = observer(() => {
           </Notice>
         ) : null}
         {error?.kind === 'other' ? <Notice title="Couldn’t add the site">{error.message} Nothing was saved.</Notice> : null}
-        <TextField label="Site name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Recipe Corner" required />
+        <TextField
+          label="Site name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Recipe Corner"
+          maxLength={SiteNameLimit.MAX}
+          required
+        />
         <TextAreaField
           label="Domains"
           rows={3}

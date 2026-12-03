@@ -60,7 +60,8 @@ const SiteDashboard = observer(() => {
             </Button>
           }
         >
-          The server didn’t answer in time. Your data is safe — collection keeps running.
+          {dashboard.failure === 'unreachable' ? 'The server didn’t answer in time.' : 'The server hit an error while counting.'} Your data
+          is safe — collection keeps running.
         </Notice>
       ) : null}
       {dashboard.status === 'loading' ? <DashboardSkeleton /> : null}

@@ -92,7 +92,7 @@ export const DashboardBody: React.FC<{ data: DashboardData }> = ({ data }) => {
           footnote="UTM source wins over the referring site. (direct) = no referrer, or a link from your own pages."
         />
       </div>
-      <QualityBreakdown rows={data.quality} />
+      <QualityBreakdown rows={data.quality} breakdown={data.breakdown} />
     </>
   );
 };

@@ -3,7 +3,7 @@
 注重隐私的网站统计 + 无效流量识别 + AdSense 防护。功能参考 [qiayue/pvuv.ai](https://github.com/qiayue/pvuv.ai)，但**公开页不得使用 pvuv.ai 的名字与域名**（那是原作者在运营的真实产品）。
 
 - 选型与约束：`docs/adr/0001-rust-stack.md`
-- 结构：`crates/pvuv-core`（边缘与源站共用，可编译到 wasm）· `crates/pvuv-edge`（Cloudflare Worker，workers-rs）· `crates/pvuv-server`（axum 源站，二进制 `pvuv`）· `frontend/`（TanStack Start 控制台 + 落地页）· `packages/`（`@pvuv/ioc`、`@pvuv/http-client` 自 meme 仓移植；`@pvuv/sdk` 是自研采集脚本 f.js，由边缘 Worker 作静态资源托管，上报字段与 `pvuv-core` 的 `IngestEvent` 一一对应）
+- 结构：`crates/pvuv-core`（边缘与源站共用，可编译到 wasm）· `crates/pvuv-edge`（Cloudflare Worker，workers-rs）· `crates/pvuv-server`（axum 源站，二进制 `pvuv`）· `frontend/`（TanStack Start 控制台 + 落地页）· `packages/`（`@pvuv/ioc`、`@pvuv/http-client` 自 meme 仓移植；`@pvuv/sdk` 是自研采集脚本 insight.js，由边缘 Worker 作静态资源托管，上报字段与 `pvuv-core` 的 `IngestEvent` 一一对应）
 - 本地开发：`make up`（compose 全栈，见 `Makefile` 与 `docker/docker-compose.yml`）；门禁 `make lint`（clippy 含 wasm、ast-grep、biome、tsc）
 - 线上：backend → Railway，数据库 → Supabase（session 模式连接串），前端与边缘 → Cloudflare Workers。一次性准备、环境变量、发版顺序与回滚见 `DEPLOY.md`；
   发版照 meme：只在 `release/*` 分支上，`make release-backend VERSION=x.y.z` → `make deploy-edge` → `make deploy-frontend`
@@ -30,8 +30,10 @@
 - 字体：Space Grotesk（标题）· Inter（正文）· JetBrains Mono（标签、ID、表头）。
 - **判定色保留给数据**（dataviz 按深色底 `#161B22` 校验通过）：clean `#4C8DFF` · suspect `#C98A2B` · bot `#E0567C` · crawler `#9277E6`。
 - 口径：所有数字只算 `verdict = clean` 的 pageview，被排除的单独展示。
-- 尚未实现的能力（广告防护、每日群体分析、按信号拆分）在界面上标 SOON，不承诺版本。
+- 尚未实现的能力（广告防护、每日群体分析）在界面上标 SOON，不承诺版本。
+- 看板「Traffic quality」下方三栏（2026-12-03）：爬虫按名字（`pvuv-core` 的 `CrawlerCatalog`）· 被判原因（`BotFlags` 各位）· 来源网络（ASN）；bot 不给名字。
 
 ### 设计稿里已被后来的决定取代的内容
 
+- 2026-12-03：设计稿里的品牌名 Humanmeter 已全部改为 Uvmeter（画布标题一起），嵌入代码改为 `https://in.uvmeter.ai/insight.js`；主站域名仍是占位。
 - 2026-12-02：第一版的浅色方案（纸色底 + 深绿 `#145C46`，判定色 `#2563EB / #B7791F / #A33A1F / #8B6FD1`）已被深色方案 A 取代，所有画板已改色，配色评审板保留三个候选作记录。

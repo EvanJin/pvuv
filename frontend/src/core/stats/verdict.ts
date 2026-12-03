@@ -20,4 +20,9 @@ export class VerdictMeta {
     { verdict: 'bot', name: 'Bot', swatch: 'bg-verdict-bot', help: 'Automation or datacenter traffic. Keep ads away.' },
     { verdict: 'crawler', name: 'Crawler', swatch: 'bg-verdict-crawler', help: 'Search engines and other self-declared crawlers.' },
   ];
+
+  /** 取一种判定的样子（明细栏的图例与条形图配色也从这里取，颜色只定义一次）。 */
+  static look(verdict: Verdict): VerdictLook {
+    return VerdictMeta.ORDER.find((look) => look.verdict === verdict) ?? VerdictMeta.ORDER[0];
+  }
 }

@@ -2,7 +2,9 @@ use anyhow::Context;
 use chrono::{DateTime, NaiveDate, Utc};
 use sqlx::PgPool;
 
-use crate::modules::stats::domain::{DailyPoint, Overview, PageRow, QualityRow, SourceRow};
+use crate::modules::stats::domain::{
+    CrawlerUaRow, DailyPoint, NetworkCountRow, Overview, PageRow, QualityRow, SignalCountRow, SourceRow,
+};
 
 /// 看板查询。目前直接扫 `events`（按 site_id + event + ts 索引，月分区裁剪）；量上来后改读预聚合表，接口不变。
 ///
@@ -15,6 +17,10 @@ pub struct StatsRepository {
 impl StatsRepository {
     /// Top 列表的条数。
     const TOP_LIMIT: i64 = 20;
+    /// 爬虫按 UA 分组时单列的 UA 数：够覆盖常见爬虫的各种变体，又不让一次查询拉回成千上万行。
+    const CRAWLER_UA_LIMIT: i64 = 500;
+    /// 「Networks」栏单列的网络数（与设计稿一致：5 个 + 其他）。
+    const NETWORK_TOP: i64 = 5;
 
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
@@ -103,6 +109,79 @@ impl StatsRepository {
         .fetch_all(&self.pool)
         .await
         .with_context(|| format!("top sources for {site_id}"))
+    }
+
+    /// 爬虫浏览量按 User-Agent 归并。名字在服务层用 `CrawlerCatalog` 认（名录是 Rust 代码，SQL 里没法复用）。
+    ///
+    /// 同一个爬虫会有很多 UA 变体（版本号、移动版），所以按 UA 分组的行数可能不少：只取前
+    /// [`Self::CRAWLER_UA_LIMIT`] 个 UA，其余在 SQL 里并成 `user_agent = NULL` 的一行，总数不丢。
+    pub async fn crawler_user_agents(&self, site_id: &str, since: DateTime<Utc>) -> anyhow::Result<Vec<CrawlerUaRow>> {
+        sqlx::query_as::<_, CrawlerUaRow>(
+            "WITH ua AS ( \
+                SELECT user_agent, count(*) AS pageviews FROM events \
+                WHERE site_id = $1 AND event = 'pageview' AND verdict = 'crawler' AND ts >= $2 \
+                GROUP BY user_agent \
+             ), ranked AS ( \
+                SELECT user_agent, pageviews, row_number() OVER (ORDER BY pageviews DESC, user_agent) AS rn FROM ua \
+             ) \
+             SELECT CASE WHEN rn <= $3 THEN user_agent END AS user_agent, sum(pageviews)::bigint AS pageviews \
+             FROM ranked GROUP BY 1",
+        )
+        .bind(site_id)
+        .bind(since)
+        .bind(Self::CRAWLER_UA_LIMIT)
+        .fetch_all(&self.pool)
+        .await
+        .with_context(|| format!("crawler user agents for {site_id}"))
+    }
+
+    /// 每个信号位在 bot / suspect 浏览量里的命中次数。`bits` 由服务层从 `BotFlags` 取，SQL 里不写死位值。
+    /// 只返回至少命中一次的位。
+    pub async fn signal_counts(&self, site_id: &str, since: DateTime<Utc>, bits: &[i64]) -> anyhow::Result<Vec<SignalCountRow>> {
+        sqlx::query_as::<_, SignalCountRow>(
+            "SELECT f.bit, \
+                    count(*) FILTER (WHERE e.verdict = 'bot') AS bot_pageviews, \
+                    count(*) FILTER (WHERE e.verdict = 'suspect') AS suspect_pageviews \
+             FROM events e CROSS JOIN unnest($3::int8[]) AS f(bit) \
+             WHERE e.site_id = $1 AND e.event = 'pageview' AND e.ts >= $2 \
+               AND e.verdict IN ('bot', 'suspect') AND (e.bot_flags & f.bit) <> 0 \
+             GROUP BY f.bit",
+        )
+        .bind(site_id)
+        .bind(since)
+        .bind(bits)
+        .fetch_all(&self.pool)
+        .await
+        .with_context(|| format!("signal counts for {site_id}"))
+    }
+
+    /// bot / suspect 浏览量按 ASN 归并，前 [`Self::NETWORK_TOP`] 个单列，其余并成 `is_other` 的一行。
+    /// 爬虫不算在内：Googlebot 从 Google 的网络来是正常的，算进来只会把真正的 bot 挤下去。
+    pub async fn network_counts(&self, site_id: &str, since: DateTime<Utc>) -> anyhow::Result<Vec<NetworkCountRow>> {
+        sqlx::query_as::<_, NetworkCountRow>(
+            "WITH agg AS ( \
+                SELECT asn, max(as_organization) AS as_organization, \
+                       count(*) FILTER (WHERE verdict = 'bot') AS bot_pageviews, \
+                       count(*) FILTER (WHERE verdict = 'suspect') AS suspect_pageviews \
+                FROM events \
+                WHERE site_id = $1 AND event = 'pageview' AND verdict IN ('bot', 'suspect') AND ts >= $2 \
+                GROUP BY asn \
+             ), ranked AS ( \
+                SELECT *, row_number() OVER (ORDER BY bot_pageviews + suspect_pageviews DESC, asn) AS rn FROM agg \
+             ) \
+             SELECT rn > $3 AS is_other, \
+                    CASE WHEN rn <= $3 THEN asn END AS asn, \
+                    CASE WHEN rn <= $3 THEN as_organization END AS as_organization, \
+                    sum(bot_pageviews)::bigint AS bot_pageviews, sum(suspect_pageviews)::bigint AS suspect_pageviews \
+             FROM ranked GROUP BY 1, 2, 3 \
+             ORDER BY is_other, sum(bot_pageviews) + sum(suspect_pageviews) DESC",
+        )
+        .bind(site_id)
+        .bind(since)
+        .bind(Self::NETWORK_TOP)
+        .fetch_all(&self.pool)
+        .await
+        .with_context(|| format!("network counts for {site_id}"))
     }
 
     pub async fn quality(&self, site_id: &str, since: DateTime<Utc>) -> anyhow::Result<Vec<QualityRow>> {

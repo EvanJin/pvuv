@@ -1,5 +1,6 @@
-//! 统计查询域：看板用的概览、趋势、Top 页面、来源、流量质量。
+//! 统计查询域：看板用的概览、趋势、Top 页面、来源、流量质量及其明细（爬虫名字 · 被判原因 · 来源网络）。
 
+pub mod breakdown;
 pub mod controller;
 pub mod domain;
 pub mod repository;
@@ -22,5 +23,6 @@ impl StatsModule {
             .route("/sites/{site_id}/stats/pages", get(StatsController::pages))
             .route("/sites/{site_id}/stats/sources", get(StatsController::sources))
             .route("/sites/{site_id}/stats/quality", get(StatsController::quality))
+            .route("/sites/{site_id}/stats/breakdown", get(StatsController::breakdown))
     }
 }

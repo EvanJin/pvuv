@@ -107,12 +107,13 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
 `crates/uvmeter-server/src/modules/billing/catalog.rs`（与前端 `plan-catalog.ts` 同一组数字），Waffo 上的商品由命令同步，不在面板上手建。
 
 1. Waffo 面板：建商户与店铺，记下 Merchant ID、Store ID；测试、正式两个环境各生成一把 API Key（RSA 私钥）。
-2. **测试环境**（本机连正式库之前，先在本地库试）：配好 `UVMETER_WAFFO__*`（`ENVIRONMENT=test`）与要写的库的 `UVMETER_POSTGRES__URL`，
+2. **测试环境**（在本地开发环境里做，变量写进 `docker/.env.dev`，见 `.env.dev.example` 的 Waffo 一组）：
    ```bash
-   uvmeter waffo-catalog                                   # 只读：列出要建 / 要改的商品、分组、回调
-   uvmeter waffo-catalog --apply \
-     --webhook-url https://api.uvmeter.ai/api/billing/webhooks/waffo   # 建商品与分组、登记测试环境回调、写 t_prices
+   docker exec uvmeter-dev-backend-1 ./target/debug/uvmeter waffo-catalog            # 只读：列出要建 / 要改的商品、分组、回调
+   docker exec uvmeter-dev-backend-1 ./target/debug/uvmeter waffo-catalog --apply \
+     --webhook-url https://<本机隧道>/api/billing/webhooks/waffo                     # 建商品与分组、登记测试环境回调、写开发库的 t_prices
    ```
+   测试环境的回调**不要**登记成 `api.uvmeter.ai`：正式 backend 只认正式环境的签名，测试事件到那里一律 401。
    重跑安全：按商品 metadata 里的 `price_code` 认商品，缺的才建；名称、描述或价格变了的改（Waffo 生成新版本，已有订阅留在原版本），
    改过的读回核对、都对上才写 `t_prices`。
 3. **发布到正式环境**：仍用测试密钥，`uvmeter waffo-catalog --publish` 先看清单，`--publish --yes` 才真的发（**不能撤回**；

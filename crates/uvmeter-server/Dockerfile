@@ -33,6 +33,9 @@ COPY --from=build /app/target/release/uvmeter /app/uvmeter
 # Railway 会注入 PORT，AppConfig 读它（UVMETER_SERVER__LISTEN 优先）；这里给不注入时的缺省，与 dev 一致。
 ENV PORT=15200
 ENV RUST_LOG=info,sqlx=warn,sea_orm=warn,sea_orm_migration=info
+# 线上日志一行一个 JSON（照 meme 生产的 pino 输出，Railway 按 level 分级、按字段检索）；开发镜像不设，缺省是带颜色的人读格式。
+# 见 uvmeter-infra 的 logging.rs。
+ENV UVMETER_LOG__FORMAT=json
 EXPOSE 15200
 
 # 缺省角色 all：serve + consume（含分区巡检）同一个进程，单实例部署。量大时拆成两个 Railway 服务，各自覆盖启动命令。

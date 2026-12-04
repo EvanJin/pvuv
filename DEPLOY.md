@@ -98,6 +98,7 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
 | `UVMETER_WAFFO__PRIVATE_KEY` | 商户 API Key 的 RSA 私钥 | 密钥；多行 PEM、`\n` 转义的单行 PEM、裸 Base64 都认 |
 | `UVMETER_WAFFO__ENVIRONMENT` | `prod`（试运行用 `test`） | 缺省 `test`；回调只认这个环境的签名 |
 | `RUST_LOG` | `info,sqlx=warn,sea_orm=warn,sea_orm_migration=info` | 可选 |
+| `UVMETER_LOG__FORMAT` | 不用配 | 镜像里已设 `json`（一行一个 JSON，Railway 按 `level` 分级）；临时想看人读格式可设 `pretty` |
 
 `PORT` 由 Railway 注入，backend 自动读取；`UVMETER_AUTH__COOKIE_SECURE` 缺省就是 `true`，线上不要改。
 

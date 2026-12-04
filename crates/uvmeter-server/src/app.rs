@@ -4,11 +4,11 @@ use std::time::Duration;
 use anyhow::Context;
 use clap::Parser;
 use sea_orm::DatabaseConnection;
-use tracing_subscriber::EnvFilter;
 use uvmeter_infra::cloudflare::api_client::CloudflareApiClient;
 use uvmeter_infra::cloudflare::kv::KvNamespaceClient;
 use uvmeter_infra::cloudflare::queue_pull::QueuePullClient;
 use uvmeter_infra::google::GoogleOAuthClient;
+use uvmeter_infra::logging::Logging;
 use uvmeter_infra::shutdown::ShutdownSignal;
 use uvmeter_infra::snowflake::SnowflakeGenerator;
 
@@ -55,7 +55,7 @@ impl App {
 
     pub async fn run() -> anyhow::Result<()> {
         let cli = Cli::parse();
-        Self::init_tracing();
+        Logging::init(Self::DEFAULT_LOG_FILTER);
         let config = AppConfig::load(&cli.config)?;
         let db = PostgresDatabase::connect(&config.postgres).await?;
         let ids = SnowflakeGenerator::for_this_machine()?;
@@ -85,11 +85,6 @@ impl App {
                 app.waffo_catalog(&options).await
             }
         }
-    }
-
-    fn init_tracing() {
-        let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(Self::DEFAULT_LOG_FILTER));
-        tracing_subscriber::fmt().with_env_filter(filter).init();
     }
 
     async fn migrate(&self) -> anyhow::Result<()> {

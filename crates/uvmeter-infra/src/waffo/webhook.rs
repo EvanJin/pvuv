@@ -32,7 +32,10 @@ pub struct VerifiedWebhook {
 /// 回调被拒的原因（都回 401，Waffo 不会把它当成「稍后重试」）。
 #[derive(Debug, Error)]
 pub enum WebhookRejected {
-    #[error("missing or malformed signature header")]
+    /// 根本没带签名头（空值同样算没带）：一定不是 Waffo（扫描器、手敲的请求），调用方可以不当回事。
+    #[error("missing signature header")]
+    MissingHeader,
+    #[error("malformed signature header")]
     MalformedHeader,
     #[error("signature timestamp outside tolerance")]
     Stale,
@@ -154,7 +157,11 @@ impl WaffoWebhookVerifier {
 
     /// 验签并解析。`now_ms` 由调用方给（应用机器的时钟；与签名时刻比，库时钟帮不上忙）。
     pub fn verify(&self, header: Option<&str>, raw_body: &str, now_ms: i64) -> Result<VerifiedWebhook, WebhookRejected> {
-        let (timestamp, signature) = Self::parse_header(header.ok_or(WebhookRejected::MalformedHeader)?)?;
+        let header = header
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .ok_or(WebhookRejected::MissingHeader)?;
+        let (timestamp, signature) = Self::parse_header(header)?;
         let signed_at: i64 = timestamp.parse().map_err(|_| WebhookRejected::MalformedHeader)?;
         let age = now_ms - signed_at;
         if !(-Self::FUTURE_TOLERANCE_MS..=Self::PAST_TOLERANCE_MS).contains(&age) {

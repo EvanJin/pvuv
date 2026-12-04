@@ -11,8 +11,8 @@ use tracing_subscriber::registry::LookupSpan;
 
 /// 进程日志的输出格式，照 meme 的 `@meme/logger`（2026-12-04 用户：「日志格式调整为 meme 项目的日志格式」）。
 ///
-/// - **pretty**（开发）：`2026-12-04 02:06:16 [WARN] [PaymentEventService] waffo webhook rejected`，
-///   级别与正文按级别着色，结构化字段在下面缩进成 JSON（同 meme 的 `devWrite`）；
+/// - **pretty**（开发）：`2026-12-04 02:06:16 [WARN] [PaymentEventService] waffo webhook rejected {"reason":"…"}`，
+///   级别与正文按级别着色，结构化字段以紧凑 JSON 跟在同一行（meme 的 `devWrite` 是另起几行缩进，见 `write_pretty`）；
 /// - **json**（线上）：一行一个 JSON `{"time","level","context","msg","data"}`（同 meme 生产的 pino 输出），
 ///   Railway 按 `level` 分级、按字段检索。与 meme 的差别：`level` 写字符串（`"warn"`）而不是 pino 的数字（`40`），
 ///   Railway 的日志面板只认字符串级别。
@@ -61,7 +61,9 @@ impl LogLayout {
         Self { format }
     }
 
-    /// meme 的开发格式。时间用 UTC（库里、接口上的时刻都是 UTC，日志对得上；容器本来也是 UTC）。
+    /// meme 的开发格式，但**一条一行**：字段以紧凑 JSON 跟在正文后面。
+    /// 原实现（meme 的 `devWrite`）把字段缩进成多行 JSON；本仓改成一行（2026-12-04 用户），翻 `docker logs`、grep 时一条就是一行。
+    /// 时间用 UTC（库里、接口上的时刻都是 UTC，日志对得上；容器本来也是 UTC）。
     fn write_pretty(writer: &mut Writer<'_>, level: Level, context: &str, record: &LogRecord) -> fmt::Result {
         let ansi = writer.has_ansi_escapes();
         let color = LogColor::of(level);
@@ -69,8 +71,7 @@ impl LogLayout {
         let time = Utc::now().format("%Y-%m-%d %H:%M:%S");
         write!(writer, "{time} [{}] [{context}] {}", paint(level.as_str()), paint(&record.message))?;
         if !record.data.is_empty() {
-            let pretty = serde_json::to_string_pretty(&record.data).map_err(|_| fmt::Error)?;
-            write!(writer, "\n{pretty}")?;
+            write!(writer, " {}", Value::Object(record.data.clone()))?;
         }
         writeln!(writer)
     }

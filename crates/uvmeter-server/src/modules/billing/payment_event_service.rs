@@ -1,7 +1,8 @@
 use anyhow::bail;
 use chrono::Utc;
 use sea_orm::ActiveValue;
-use tracing::{error, info, warn};
+use tracing::{debug, error, info, warn};
+use uvmeter_infra::waffo::webhook::WebhookRejected;
 
 use crate::entity::{t_checkouts, t_subscriptions};
 use crate::modules::billing::catalog::{PlanCatalog, Price};
@@ -89,6 +90,12 @@ impl PaymentEventService {
         let now_ms = Utc::now().timestamp_millis();
         let event = match gateway.verify_webhook(signature, raw_body, now_ms) {
             Ok(event) => event,
+            // 没带签名头的一定不是 Waffo：回调地址是公开的，被扫描时每个请求一条 WARN 会挤占线上日志额度，降到 DEBUG（线上默认不记）。
+            // 带了头却验不过（签名、店铺、环境不对）更可能是配置错了，留 WARN（2026-12-04 用户定）
+            Err(WebhookRejected::MissingHeader) => {
+                debug!(reason = %WebhookRejected::MissingHeader, "waffo webhook rejected");
+                return WebhookOutcome::Rejected;
+            }
             Err(err) => {
                 warn!(reason = %err, "waffo webhook rejected");
                 return WebhookOutcome::Rejected;

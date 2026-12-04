@@ -8,8 +8,11 @@ import EntryLink from '@/layouts/PublicLayout/EntryLink';
  * 按钮**暂时**偏离设计稿：稿里付费档要直接进 Waffo 结账（访客先登录再接着去结账；已登录的按当前套餐写 Upgrade / Move to、
  * 当前那档标 CURRENT PLAN），这些要 Phase 3 的套餐与结账接口。在那之前所有按钮都走 `EntryLink`：访客去登录、已登录去站点列表，
  * 文字用访客版。Phase 3 接上结账时这里换成按当前套餐算按钮。
+ *
+ * 免费内测（`beta`，设计稿 07d / 07e）：价签照常（让人知道内测之后的价），按钮换成虚线框的一句说明——内测里什么都不卖
+ * （后端结账回 40331），主操作只有横幅上那一个。
  */
-const PlanCard = ({ plan, period }: { plan: Plan; period: BillingPeriod }) => {
+const PlanCard = ({ plan, period, beta }: { plan: Plan; period: BillingPeriod; beta: boolean }) => {
   const tag = PlanCatalog.priceTag(plan, period);
   const free = plan.monthUsd === 0;
   return (
@@ -44,9 +47,15 @@ const PlanCard = ({ plan, period }: { plan: Plan; period: BillingPeriod }) => {
           <span>Bots and crawlers never billed</span>
         </li>
       </ul>
-      <EntryLink className={`${ButtonStyle.of(free ? 'ghost' : 'primary', 'l')} w-full no-underline ${free ? 'hover:text-ink' : 'hover:text-on-brand'}`}>
-        {free ? 'Start free' : `Choose ${plan.name}`}
-      </EntryLink>
+      {beta ? (
+        <span className="rounded-btn border border-dashed border-field py-3 text-center text-sm font-semibold text-muted">
+          {free ? 'Stays free after the beta' : 'Available after the beta'}
+        </span>
+      ) : (
+        <EntryLink className={`${ButtonStyle.of(free ? 'ghost' : 'primary', 'l')} w-full no-underline ${free ? 'hover:text-ink' : 'hover:text-on-brand'}`}>
+          {free ? 'Start free' : `Choose ${plan.name}`}
+        </EntryLink>
+      )}
     </div>
   );
 };

@@ -27,6 +27,21 @@ export class PricingContent {
     'Upgrades start at once. Downgrades and cancellations take effect when the period you paid for ends.',
   ];
 
+  /**
+   * 免费内测（设计稿 07d / 07e，2026-12-04 产品负责人「确认，不限量，不写邮件通知」）：横幅正文与问答第一条共用这组事实——
+   * 全部功能、不要卡、不结账、不限 pageview 与站点数；内测结束后照本页的套餐。只在 `AuthStore.freeBeta` 为真时出现。
+   */
+  static readonly BETA_BODY = 'Every feature, with no card, no checkout and no pageview or site limits. The plans below are what we’ll charge once the beta ends.';
+
+  /**
+   * 内测时排在问答最前的一条。**不进 FAQPage 结构化数据**：内测状态是浏览器里从 `/auth/me` 拿到后才知道的，
+   * 预渲染与实时 SSR 的 HTML 里没有它，结构化数据只能与预渲染出来的问答一致。
+   */
+  static readonly BETA_FAQ: FaqItem = {
+    question: `Is ${SiteConfig.NAME} free right now?`,
+    answer: `Yes. While ${SiteConfig.NAME} is in beta, every account gets every feature at no charge, with no card, no checkout and no pageview or site limits. When the beta ends, the plans on this page apply.`,
+  };
+
   static readonly FAQ: readonly FaqItem[] = [
     {
       question: 'What counts as a pageview?',

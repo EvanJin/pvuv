@@ -30,6 +30,8 @@ pub struct SubscriptionService {
     subscriptions: SubscriptionRepository,
     prices: PriceRepository,
     payments: PaymentRepository,
+    /// 免费内测（`BillingConfig::free_beta`）：打开时概览报「不能买」，取消 / 恢复 / 门户 / 账单照常（管的是已付的钱）。
+    free_beta: bool,
 }
 
 impl SubscriptionService {
@@ -41,13 +43,21 @@ impl SubscriptionService {
         subscriptions: SubscriptionRepository,
         prices: PriceRepository,
         payments: PaymentRepository,
+        free_beta: bool,
     ) -> Self {
         Self {
             gateway,
             subscriptions,
             prices,
             payments,
+            free_beta,
         }
+    }
+
+    /// 此刻是否免费内测。前端只从 `/api/auth/me` 的 `free_beta` 读它（`AuthController` 调这里），计费概览也用这里，
+    /// 不各读一遍配置。
+    pub fn free_beta(&self) -> bool {
+        self.free_beta
     }
 
     /// `GET /api/billing/subscription`
@@ -55,7 +65,8 @@ impl SubscriptionService {
         let now_ms = Utc::now().timestamp_millis();
         let row = self.current(user.user_id.0, now_ms).await?;
         let plan = Self::entitled_plan(row.as_ref(), now_ms);
-        let payable = self.gateway.is_some();
+        // 内测时 change_options 也随之全是 Unavailable，与结账的 40331 一致（同一个 payable 判据，不另写一份）
+        let payable = self.gateway.is_some() && !self.free_beta();
         let change_options = match &row {
             Some(row) => Self::change_options(row, &self.prices.all().await?, payable, now_ms),
             None => Vec::new(),
@@ -70,6 +81,7 @@ impl SubscriptionService {
             subscription: row.map(Self::view),
             change_options,
             payable,
+            free_beta: self.free_beta(),
         })
     }
 
@@ -183,7 +195,9 @@ impl SubscriptionService {
     }
 
     /// 账号此刻生效的套餐：本期（含 48 小时宽限）还没过完的订阅给它的套餐，否则免费档；欠费的也给（本期内立刻断服会赶走可挽回的用户）。
-    /// Phase 4 的用量与站点数上限要从这里取（届时加一个按用户查的公开方法），不各自判断订阅状态。
+    /// Phase 4 的用量与站点数上限要从这里取（届时加一个按用户查的公开方法），不各自判断订阅状态；
+    /// 那个方法还要先看 `free_beta`：内测期间一律不拦（2026-12-04「所有基于付费校验的逻辑暂时关闭」）。
+    /// 这里本身不看开关：概览里的 `plan` 是账号真实的套餐，内测结束后照它收费、照它限量。
     fn entitled_plan(row: Option<&t_subscriptions::Model>, now_ms: i64) -> Plan {
         row.filter(|row| row.current_period_end > SubscriptionPolicy::access_cutoff(now_ms))
             .and_then(|row| PlanCatalog::price(&row.price_code))

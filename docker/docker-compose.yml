@@ -66,6 +66,7 @@ services:
     #                           Google OAuth 凭据。授权回调地址要在 Google 控制台登记
     #                           {APP_BASE_URL}/oauth/callback。
     # UVMETER_CLOUDFLARE__*        本地一般不配：不配时新建站点只写库、不同步边缘 KV，也不从队列消费。
+    # UVMETER_BILLING__FREE_BETA   免费内测开关，缺省 true（不卖套餐、不限量）；联调付费流程时设 false。
     env_file: *env_file
     depends_on:
       db:

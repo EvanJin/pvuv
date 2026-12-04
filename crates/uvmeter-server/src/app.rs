@@ -130,8 +130,15 @@ impl App {
                 checkouts.clone(),
                 self.ids.clone(),
                 &auth_config.app_base_url,
+                self.config.billing.free_beta,
             ),
-            subscription: SubscriptionService::new(waffo.clone(), subscriptions.clone(), prices, payments.clone()),
+            subscription: SubscriptionService::new(
+                waffo.clone(),
+                subscriptions.clone(),
+                prices,
+                payments.clone(),
+                self.config.billing.free_beta,
+            ),
             payment_events: PaymentEventService::new(waffo, subscriptions, checkouts, payments),
         })
     }

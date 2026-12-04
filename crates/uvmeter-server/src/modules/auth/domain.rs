@@ -20,10 +20,15 @@ pub struct GoogleLoginRequest {
     pub redirect_uri: String,
 }
 
-/// 登录态响应：只回用户，会话令牌只在 HttpOnly cookie 里，前端读不到也不需要读。
+/// 登录态响应（`GET /api/auth/me` 与 `POST /api/auth/google`）。会话令牌只在 HttpOnly cookie 里，前端读不到也不需要读。
 #[derive(Debug, Clone, Serialize)]
 pub struct SessionView {
-    pub user: User,
+    /// 当前用户；访客为 null（`/auth/me` 对访客回 200 + null，不回 401 —— 公开页要拿到下面的开关）。
+    pub user: Option<User>,
+    /// 免费内测开关（`UVMETER_BILLING__FREE_BETA`，取自 `SubscriptionService::free_beta`）。放在这里是因为每个页面
+    /// 都会调 `/auth/me`、访客也调：定价页的内测横幅与控制台都读它，前端不另设开关（2026-12-04 产品负责人：
+    /// 「把后端配置的开关，通过用户信息接口返回，共用一个逻辑」）。
+    pub free_beta: bool,
 }
 
 /// 登出响应。

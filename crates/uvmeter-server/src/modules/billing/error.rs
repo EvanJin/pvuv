@@ -21,6 +21,8 @@ pub enum BillingError {
     GatewayFailed,
     /// 服务端没配 Waffo。
     Unavailable,
+    /// 免费内测期间不卖套餐（`UVMETER_BILLING__FREE_BETA`）。
+    FreeBeta,
 }
 
 impl From<BillingError> for ApiError {
@@ -59,6 +61,11 @@ impl From<BillingError> for ApiError {
             BillingError::Unavailable => {
                 ApiError::business(50331, "ERR_BILLING_UNAVAILABLE", "Payments aren't available on this server.")
             }
+            BillingError::FreeBeta => ApiError::business(
+                40331,
+                "ERR_BILLING_FREE_BETA",
+                "Uvmeter is free while it's in beta, so there's nothing to buy yet.",
+            ),
         }
     }
 }

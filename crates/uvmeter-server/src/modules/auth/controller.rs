@@ -6,7 +6,7 @@ use crate::http::error::ApiError;
 use crate::http::extract::ApiJson;
 use crate::http::state::AppState;
 use crate::modules::auth::current_user::CurrentUser;
-use crate::modules::auth::domain::{GoogleLoginRequest, LogoutView, SessionView};
+use crate::modules::auth::domain::{GoogleLoginRequest, LogoutView, SessionView, User};
 use crate::modules::auth::session_cookie::SessionCookie;
 
 /// 登录接口（挂在 `/api` 下）。
@@ -21,7 +21,7 @@ impl AuthController {
     ) -> Result<(CookieJar, ApiOk<SessionView>), ApiError> {
         let (user, token) = state.auth.login_with_google(&request).await?;
         let jar = jar.add(state.session_cookie.issue(token));
-        Ok((jar, ApiOk(SessionView { user })))
+        Ok((jar, ApiOk(AuthController::session(&state, Some(user)))))
     }
 
     /// `POST /api/auth/logout`：免登录（过期会话也要能登出），幂等。
@@ -36,8 +36,16 @@ impl AuthController {
         Ok((jar, ApiOk(LogoutView { logged_out: true })))
     }
 
-    /// `GET /api/auth/me`：未登录回 401 信封（由 [`CurrentUser`] 提取器给出）。
-    pub async fn me(CurrentUser(user): CurrentUser) -> ApiOk<SessionView> {
-        ApiOk(SessionView { user })
+    /// `GET /api/auth/me`：免登录。访客回 `user: null`（2026-12-04 起，原来回 401），这样公开页的访客也拿得到 `free_beta`。
+    pub async fn me(State(state): State<AppState>, user: Option<CurrentUser>) -> ApiOk<SessionView> {
+        ApiOk(AuthController::session(&state, user.map(|CurrentUser(user)| user)))
+    }
+
+    /// 登录态响应：内测开关只从计费域取一次，两个接口共用。
+    fn session(state: &AppState, user: Option<User>) -> SessionView {
+        SessionView {
+            user,
+            free_beta: state.subscription.free_beta(),
+        }
     }
 }

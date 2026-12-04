@@ -1,3 +1,4 @@
+import { observer } from 'mobx-react';
 import { useState } from 'react';
 import { Kicker } from '@/components/Card';
 import { FaqList } from '@/components/FaqList';
@@ -6,8 +7,10 @@ import { Tag } from '@/components/Tag';
 import { type BillingPeriod, PlanCatalog } from '@/core/billing/plan-catalog';
 import { SiteConfig } from '@/core/site/config';
 import PublicLayout from '@/layouts/PublicLayout';
+import BetaBanner from '@/pages/Pricing/BetaBanner';
 import { PricingContent } from '@/pages/Pricing/content';
 import PlanCard from '@/pages/Pricing/PlanCard';
+import { useStores } from '@/stores';
 
 /** 计费周期切换的两项。 */
 class PeriodOptions {
@@ -24,9 +27,15 @@ class PeriodOptions {
  *
  * 刻意没有的（设计稿文件头）：自托管、「最受欢迎」角标（没有数据撑）、竞品名、哪一档带广告防护（SOON，不承诺）、按席位收费。
  * 预渲染的是月付；切到年付是浏览器里的本地状态。
+ *
+ * 免费内测（2026-12-04，设计稿 07d / 07e）：开关只在后端（`UVMETER_BILLING__FREE_BETA`），经 `/auth/me` 到 `AuthStore.freeBeta`。
+ * 打开时这一页编排三处：套餐区上方的横幅、套餐卡去掉按钮、问答最前加一条。H1、首段、meta 与结构化数据不动（SEO 已定，
+ * 这页仍是讲价格的）。内测状态要等浏览器确认身份后才知道，预渲染 / 实时 SSR 的 HTML 一律是非内测版 —— 公开产物零差异，
+ * 代价是内测时横幅在加载后才出现。
  */
-const Pricing = () => {
+const Pricing = observer(() => {
   const [period, setPeriod] = useState<BillingPeriod>('month');
+  const beta = useStores().auth.freeBeta;
   const free = PlanCatalog.free();
   const top = PlanCatalog.top();
 
@@ -46,9 +55,10 @@ const Pricing = () => {
         </section>
 
         <section aria-label="Plans" className="mx-auto max-w-[1200px] px-6 pt-2 pb-6">
+          {beta ? <BetaBanner /> : null}
           <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-stretch gap-4">
             {PlanCatalog.PLANS.map((plan) => (
-              <PlanCard key={plan.id} plan={plan} period={period} />
+              <PlanCard key={plan.id} plan={plan} period={period} beta={beta} />
             ))}
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-line bg-surface px-[22px] py-[18px]">
@@ -89,11 +99,11 @@ const Pricing = () => {
 
         <section id="faq" className="mx-auto flex max-w-[860px] flex-col gap-5 px-6 pt-6 pb-[72px]">
           <h2 className="m-0 font-display text-[30px] font-bold tracking-[-0.02em] text-ink">Billing questions</h2>
-          <FaqList items={PricingContent.FAQ} />
+          <FaqList items={beta ? [PricingContent.BETA_FAQ, ...PricingContent.FAQ] : PricingContent.FAQ} />
         </section>
       </main>
     </PublicLayout>
   );
-};
+});
 
 export default Pricing;

@@ -134,8 +134,11 @@ pub struct BillingOverview {
     pub subscription: Option<SubscriptionView>,
     /// 有订阅时，每个付费价格换过去会怎样；没有订阅时为空（一切付费价格都是新签）。
     pub change_options: Vec<ChangeOption>,
-    /// 收款渠道此刻可用（没配 Waffo 时为 false，前端把订阅按钮置灰）。
+    /// 此刻能买（配了 Waffo 且不在免费内测；为 false 时前端把订阅按钮置灰）。
     pub payable: bool,
+    /// 免费内测中（`UVMETER_BILLING__FREE_BETA`）：`plan` 仍是账号真实的套餐，但它的量与站点数**不拦**，
+    /// 前端据此显示内测说明而不是用量条与升级入口。
+    pub free_beta: bool,
 }
 
 /// 套餐的量。

@@ -24,6 +24,11 @@ max_connections = 10
 # environment = "test"      # test / prod，缺省 test
 # private_key 用环境变量 UVMETER_WAFFO__PRIVATE_KEY 提供
 
+# 免费内测开关，缺省打开：不卖套餐（结账回 40331）、用量与站点数不拦。关掉 = 走付费模式。
+# 前端经 GET /api/auth/me 的 free_beta 读同一个值，没有另外的前端开关。
+# [billing]
+# free_beta = false
+
 [consume]
 batch_size = 100
 visibility_timeout_ms = 60000

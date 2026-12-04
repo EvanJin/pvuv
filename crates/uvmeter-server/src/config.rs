@@ -29,6 +29,24 @@ pub struct AppConfig {
     /// 不配时计费接口回「支付暂不可用」，套餐一律按免费档算，其余接口不受影响。
     #[serde(default)]
     pub waffo: Option<WaffoConfig>,
+    #[serde(default)]
+    pub billing: BillingConfig,
+}
+
+/// 计费开关（`UVMETER_BILLING__*`）。
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default)]
+pub struct BillingConfig {
+    /// 免费内测（2026-12-04 产品负责人：「开关打开，目前所有的使用都免费……所有基于付费校验的逻辑暂时关闭；
+    /// 开关关闭后，走原先设计的付费模式」）。打开时：不开收银台（结账回 40331）、`GET /api/billing/subscription` 带
+    /// `free_beta: true` 且 `payable: false`，用量与站点数上限一律不拦（Phase 4 的上限实现必须先看它）。
+    /// 已有订阅的取消 / 恢复、客户门户、账单、Waffo 回调照常 —— 那是用户已经付过的钱，不能因为内测就管不了。
+    ///
+    /// **全站只有这一个开关**：前端（定价页的内测横幅等）从 `GET /api/auth/me` 的 `free_beta` 读它，不另设构建期变量
+    /// （2026-12-04「把后端配置的开关，通过用户信息接口返回，共用一个逻辑」），改了只需重新部署 backend。
+    ///
+    /// **缺省打开**：忘了配时宁可多送一段免费，也不在用户以为免费的时候拦下或收钱。关掉要显式设 `false`。
+    pub free_beta: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -136,6 +154,12 @@ impl Default for AuthConfig {
             cookie_secure: true,
             session_days: 30,
         }
+    }
+}
+
+impl Default for BillingConfig {
+    fn default() -> Self {
+        Self { free_beta: true }
     }
 }
 

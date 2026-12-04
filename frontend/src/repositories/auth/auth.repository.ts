@@ -29,7 +29,7 @@ export class AuthRepository extends BaseRepository {
     return this.http.post(AuthApi.LOGOUT, {}, { schema: LogoutSchema });
   }
 
-  /** 当前用户。没登录回业务码 401，这是正常结果，不是传输失败。 */
+  /** 当前用户与免费内测开关。免登录：访客回 `user: null`，不是 401。 */
   me(): Promise<HttpResponse<Session>> {
     return this.http.get(AuthApi.ME, { schema: SessionSchema });
   }

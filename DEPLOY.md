@@ -97,6 +97,7 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
 | `UVMETER_WAFFO__STORE_ID` | Waffo 店铺 id | |
 | `UVMETER_WAFFO__PRIVATE_KEY` | 商户 API Key 的 RSA 私钥 | 密钥；多行 PEM、`\n` 转义的单行 PEM、裸 Base64 都认 |
 | `UVMETER_WAFFO__ENVIRONMENT` | `prod`（试运行用 `test`） | 缺省 `test`；回调只认这个环境的签名 |
+| `UVMETER_BILLING__FREE_BETA` | 内测期间不用配；开始收费时设 `false` | 缺省 `true` = 免费内测：不卖套餐、用量与站点数不拦。见下「免费内测开关」 |
 | `RUST_LOG` | `info,sqlx=warn,sea_orm=warn,sea_orm_migration=info` | 可选 |
 | `UVMETER_LOG__FORMAT` | 不用配 | 镜像里已设 `json`（一行一个 JSON，Railway 按 `level` 分级）；临时想看人读格式可设 `pretty` |
 
@@ -125,6 +126,11 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
    （没有这一行的价格不能结账）。正式密钥下命令**不建商品、不动分组**，正式环境少商品就直接停。
    发布之后两个环境各改各的：以后改价要测试、正式各跑一次 `--apply`。
 4. Railway 配上表的四个 `UVMETER_WAFFO__*` 并重新部署。私钥格式不对时 backend **启动即失败**（不会带着坏密钥跑到第一个用户点订阅才发现）。
+
+**免费内测开关**（2026-12-04）：只有 backend 的 `UVMETER_BILLING__FREE_BETA` 一个（Railway 变量，缺省打开）。打开时结账回 40331、
+用量与站点数不拦；前端从 `GET /api/auth/me` 的 `free_beta` 读同一个值（定价页的内测横幅跟它走），没有前端构建期变量。
+结束内测：Railway 设 `UVMETER_BILLING__FREE_BETA=false` 并重新部署 backend 即可，前端不用重发。
+内测期间 Waffo 照常配着：已有订阅的取消、门户、回调都要它。
 
 这几步都会写 Waffo 或正式库，**由用户执行**。回调地址只接 Waffo 的签名请求：验签（只认当前环境的公钥，写死在 `uvmeter-infra` 里）→
 核对店铺与环境 → 按 `{eventType}:{eventId}` 去重登记进 `t_payment_events` → 处理；处理失败回 500 让 Waffo 重投。没配 Waffo 时回 503。

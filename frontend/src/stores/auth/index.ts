@@ -3,7 +3,7 @@ import { inject, injectable } from '@uvmeter/ioc';
 import { makeAutoObservable, runInAction } from 'mobx';
 import { SessionExpiry } from '@/core/http-client/session-expiry';
 import { AuthRepository } from '@/repositories/auth/auth.repository';
-import { AuthErrorCode, type User } from '@/repositories/auth/schema';
+import { AuthErrorCode, type Session, type User } from '@/repositories/auth/schema';
 import { GoogleOAuth } from '@/stores/auth/google-oauth';
 
 /**
@@ -32,6 +32,11 @@ export class ServerUnreachableError extends Error {
 export class AuthStore {
   user: User | null = null;
   resolved = false;
+  /**
+   * 免费内测中（后端 `UVMETER_BILLING__FREE_BETA`，随 `/auth/me` 下发；访客也有）。身份确认之前为 false：
+   * 公开页的预渲染是非内测版，确认后再切（与 `EntryLink` 同一个时机），所以内测横幅不进预渲染的 HTML。
+   */
+  freeBeta = false;
   readonly google = new GoogleOAuth();
   private resolving: Promise<void> | null = null;
 
@@ -66,7 +71,7 @@ export class AuthStore {
     if (!this.resolving) {
       this.resolving = this.repo.me().then((res) => {
         runInAction(() => {
-          this.user = this.http.isOk(res) ? res.data.user : null;
+          this.applySession(this.http.isOk(res) ? res.data : null);
           this.resolved = res.code >= 0;
         });
         this.resolving = null;
@@ -80,7 +85,7 @@ export class AuthStore {
     const res = await this.repo.loginWithGoogle(code, this.google.redirectUri);
     if (this.http.isOk(res)) {
       runInAction(() => {
-        this.user = res.data.user;
+        this.applySession(res.data);
         this.resolved = true;
       });
       return null;
@@ -101,6 +106,16 @@ export class AuthStore {
   markSignedOut(): void {
     this.user = null;
     this.resolved = true;
+  }
+
+  /**
+   * 收下一次登录态响应。传输 / 业务失败（`session` 为 null）时当作访客、开关保持原值：开关是全站的，
+   * 一次没取到不该把已经拿到的内测状态改掉。
+   * @param session `/auth/me` 或 `/auth/google` 的响应体；失败时为 null
+   */
+  private applySession(session: Session | null): void {
+    this.user = session?.user ?? null;
+    if (session) this.freeBeta = session.free_beta;
   }
 
   private static errorOf(code: number): SignInError {

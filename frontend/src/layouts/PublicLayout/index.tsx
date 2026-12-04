@@ -18,8 +18,9 @@ interface PublicLayoutProps {
  * 公开页外壳（设计稿 W1，Flow v2）：共用页头 · 页面 · 共用页脚。首页、安装指南、定价、条款、隐私都套它。
  *
  * 身份在浏览器里确认（`useEffect` 只在客户端跑，预渲染与实时 SSR 时不会去打 `/auth/me`）：确认是已登录的，页头、页脚与各处的
- * `EntryLink` 换成去站点列表。不放进路由的 loader / beforeLoad：那两处在服务端也会执行，而公开页必须是人人共用的访客版
- * （`docs/standards/seo-geo.md`）。访客的 `/auth/me` 回 401 是「本来就没登录」，不会被送去登录页（`SessionExpiry.EXEMPT`）。
+ * `EntryLink` 换成去站点列表；同一个响应带回免费内测开关（`AuthStore.freeBeta`，定价页的内测横幅读它）。不放进路由的
+ * loader / beforeLoad：那两处在服务端也会执行，而公开页必须是人人共用的访客版（`docs/standards/seo-geo.md`）。
+ * 访客的 `/auth/me` 回 200 + `user: null`，不会被送去登录页。
  *
  * 锚点落点（`[&_[id]]:scroll-mt-[73px]`）：页头吸顶、高 73px，不留这段 scroll-margin 的话，跳过去的区块顶部会压在页头底下。
  */

@@ -33,6 +33,8 @@ pub struct CheckoutService {
     checkouts: CheckoutRepository,
     ids: SnowflakeGenerator,
     app_base_url: String,
+    /// 免费内测（`BillingConfig::free_beta`）：打开时不开收银台、也不换方案。
+    free_beta: bool,
 }
 
 impl CheckoutService {
@@ -46,6 +48,7 @@ impl CheckoutService {
         checkouts: CheckoutRepository,
         ids: SnowflakeGenerator,
         app_base_url: &str,
+        free_beta: bool,
     ) -> Self {
         Self {
             gateway,
@@ -54,11 +57,18 @@ impl CheckoutService {
             checkouts,
             ids,
             app_base_url: app_base_url.trim_end_matches('/').to_owned(),
+            free_beta,
         }
     }
 
     /// `POST /api/billing/checkout`：开收银台或换方案确认页。
+    ///
+    /// 内测期间先于一切拦下（40331）：放过去就是让人在「免费」的时候付钱。已有订阅的换方案也一起拦 ——
+    /// 内测里换档没有意义（量与站点数都不限），升级还会立即扣款。
     pub async fn checkout(&self, user: &User, input: CheckoutInput) -> Result<CheckoutCreated, ApiError> {
+        if self.free_beta {
+            return Err(BillingError::FreeBeta.into());
+        }
         let gateway = self.gateway.as_ref().ok_or(BillingError::Unavailable)?;
         let price = PlanCatalog::price(&input.price_code).ok_or(BillingError::PriceUnavailable)?;
         let product_id = self

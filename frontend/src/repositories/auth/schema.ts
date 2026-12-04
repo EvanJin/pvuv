@@ -11,12 +11,16 @@ export const UserSchema = z.object({
 });
 export type User = z.infer<typeof UserSchema>;
 
-export const SessionSchema = z.object({ user: UserSchema });
+/**
+ * 登录态（`/auth/me` 与 `/auth/google`）。`user` 为 null = 访客（2026-12-04 起 `/auth/me` 对访客回 200 + null，不再回 401）；
+ * `free_beta` 是后端的免费内测开关 `UVMETER_BILLING__FREE_BETA`，前端只从这里读，没有自己的开关。
+ */
+export const SessionSchema = z.object({ user: UserSchema.nullable(), free_beta: z.boolean() });
 export type Session = z.infer<typeof SessionSchema>;
 
 export const LogoutSchema = z.object({ logged_out: z.boolean() });
 
-/** 登录域的业务码（`crates/uvmeter-server/src/modules/auth/error.rs`）。401 是「没登录」，不是失败。 */
+/** 登录域的业务码（`crates/uvmeter-server/src/modules/auth/error.rs`）。401 是「没登录」（要登录的接口回它），不是失败。 */
 export class AuthErrorCode {
   static readonly NOT_SIGNED_IN = 401;
   static readonly REDIRECT_INVALID = 40001;

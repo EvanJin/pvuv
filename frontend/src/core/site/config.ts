@@ -20,8 +20,6 @@ export class SiteConfig {
   static readonly INGEST_ORIGIN = process.env.UVMETER_APP_INGEST_ORIGIN || 'https://in.uvmeter.ai';
   static readonly GOOGLE_CLIENT_ID = process.env.UVMETER_APP_GOOGLE_CLIENT_ID || '';
   static readonly SELF_SITE_ID = process.env.UVMETER_APP_SELF_SITE_ID || '';
-  /** 浏览器地址栏 / 手机状态栏颜色 = 页面底色 ground。 */
-  static readonly THEME_COLOR = '#100e17';
 }
 
 /** 站点的嵌入代码：一行 script，上报地址由 insight.js 取自己的源（设计稿 03g 的决定，SDK 照此实现）。 */

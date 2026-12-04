@@ -78,7 +78,7 @@ export const TrendChart: React.FC<{ points: DailyPoint[] }> = ({ points }) => {
           <div
             role="img"
             aria-label={`Pageviews per day over the last ${points.length} days: ${NumberFormat.int(clean)} human and ${NumberFormat.int(excluded)} not human.`}
-            className="relative flex h-[220px] items-end border-b border-field bg-[linear-gradient(var(--color-line2)_1px,transparent_1px)] bg-[length:100%_110px]"
+            className="relative flex h-[220px] items-end border-b border-field bg-[linear-gradient(var(--uv-line2)_1px,transparent_1px)] bg-[length:100%_110px]"
             style={{ gap }}
           >
             {bars.map((bar, i) => (

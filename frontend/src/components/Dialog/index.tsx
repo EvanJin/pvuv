@@ -34,7 +34,7 @@ export const Dialog: React.FC<DialogProps> = ({ label, onClose, children, width 
         tabIndex={-1}
         disabled={locked}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/65 backdrop-blur-[3px]"
+        className="absolute inset-0 cursor-default bg-scrim backdrop-blur-[3px]"
       />
       <div
         role="dialog"

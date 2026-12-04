@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ButtonStyle } from '@/components/Button';
 import { Logo } from '@/components/Logo';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { SiteConfig } from '@/core/site/config';
 import { Cx } from '@/core/ui/cx';
 import EntryLink from '@/layouts/PublicLayout/EntryLink';
@@ -20,6 +21,7 @@ class HeaderNav {
  *
  * v1 的页头只在首页、导航是首页的节内锚点；v2 有首页、指南、定价、法律四块，页头成了共用部件，当前这块的链接用 brand-text 加下划线
  * 并标 `aria-current`。已登录时「Sign in」换成「Open console」，两个按钮都直接去站点列表（见 `EntryLink`）。
+ * 2026-12-04：Sign in 前加主题切换（W2 ThemeToggle）。预渲染 HTML 里它总是 System 图标（服务端不知道访客选了什么），接管后才换。
  *
  * 高度 73px（上下 14px 内边距 + 44px 按钮 + 1px 底边）：`PublicLayout` 的锚点 scroll-margin 依赖它，改高度要同步那里。
  */
@@ -47,6 +49,7 @@ const SiteHeader = ({ current }: { current: PublicArea }) => (
           );
         })}
       </div>
+      <ThemeToggle />
       <EntryLink className="text-sm font-medium text-ink no-underline hover:text-ink" signedIn="Open console">
         Sign in
       </EntryLink>

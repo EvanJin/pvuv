@@ -36,7 +36,7 @@ const ConsoleLayout = observer(() => {
 
   return (
     <div className="flex min-h-screen flex-wrap">
-      <div className="min-w-0 flex-[0_0_280px] border-r border-line bg-code">
+      <div className="min-w-0 flex-[0_0_280px] border-r border-line bg-sunken">
         <Sidebar />
       </div>
       <div className="flex min-w-0 flex-[999_1_560px] flex-col">

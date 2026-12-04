@@ -47,7 +47,7 @@ const Hero = () => (
 
     {/* 示意卡整块不进 Markdown 版（LlmsMarkup）：假数字读成文字，AI 引擎会当成真实数据引用 */}
     <figure {...LlmsMarkup.SKIP} className="m-0 min-w-0 flex-[1_1_420px]">
-      <div className="flex flex-col gap-[18px] rounded-card border border-line bg-surface p-6 shadow-[6px_6px_0_var(--color-brand)]">
+      <div className="flex flex-col gap-[18px] rounded-card border border-line bg-surface p-6 shadow-[6px_6px_0_var(--uv-brand)]">
         <div className="flex items-center justify-between gap-3">
           <span className="font-mono text-[11px] tracking-[0.1em] text-muted">EXAMPLE.COM · LAST 7 DAYS</span>
           <Tag>Sample data</Tag>

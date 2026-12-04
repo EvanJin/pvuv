@@ -5,6 +5,9 @@
  * 与 v1（亮绿 #C6F432）最大的不同：主色紫 `brand` 只当**填充**（主按钮、进度条、通知胶囊，上面白字 4.8:1）；
  * 它在深底上当小字对比度不够，所以链接、kicker、当前导航项一律用 `brand-text`（7.1:1）。写 `text-brand` 就是用错了。
  *
+ * 两种模式（2026-12-04）：深色是配色 E 原样，浅色「Violet day」只换令牌的值、不换名字——组件不写 `dark:` / `light:` 变体，
+ * 一个类在两种模式下自动取对的颜色。模式默认跟随系统，用户可在页头 / 控制台顶条的 ThemeToggle 改（见 `core/theme`）。
+ *
  * 字体自托管（@fontsource）：不用 Google Fonts —— 一个讲隐私的统计产品，不该把每个访客的 IP 交给第三方字体服务。
  */
 @import 'tailwindcss';
@@ -18,61 +21,169 @@
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* 中性色：按用途命名（KitV2 01）；对比度都是对 ground 算的 */
-  --color-ground: #100e17;
-  --color-surface: #1a1724;
-  --color-raised: #2e2a3b;
-  --color-line: #2c2838;
-  --color-line2: #221f2d;
-  --color-field: #3d3850;
-  --color-ink: #f3f1f8;
-  --color-body: #c6c2d3;
-  --color-muted: #a09cb0;
-  /* ink 底（确认按钮、图表提示）上的字，与 ground 同色（17.1:1） */
-  --color-on-ink: #100e17;
-  /* 浅色浮层（图表提示）上的次要字（对 ink 6.0:1）。Kit 没列，按 v1 的用法在 E 的色相里取 */
-  --color-muted-on-ink: #5e5970;
-  /* 代码块底与字（设计稿 v2 的 pre：#0B0A10 底、#E9EAEC 字，16.4:1） */
-  --color-code: #0b0a10;
-  --color-code-ink: #e9eaec;
-  /* 输入框占位字（设计稿 MainV2 的 ::placeholder）；占位字不是内容，WCAG 不要求 4.5:1 */
-  --color-placeholder: #6e6980;
-
-  /* 唯一主色：只当填充（主操作、进度条、通知），上面的字用 on-brand */
-  --color-brand: #7c4dff;
-  --color-brand-h: #6a3bf0;
-  --color-on-brand: #ffffff;
-  /* 主色当文字：链接、kicker、当前导航（7.1:1）；悬停更亮 */
-  --color-brand-text: #a88bff;
-  --color-brand-text-h: #bba3ff;
-  /* 主色浅底（头像、提示块）与它上面的字（9.2:1） */
-  --color-brand-bg: #231a3d;
-  --color-brand-soft: #c9b8ff;
-
-  /* 语义色：每个配一对浅底 / 深字 */
-  --color-red: #f87171;
-  --color-red-bg: #2a1420;
-  /* 描边小标签（ALWAYS BOT）的边：Kit 没列，取 red 与 surface 之间、E 的偏紫红 */
-  --color-red-line: #5a2838;
-  --color-amber: #f5c26b;
-  --color-amber-bg: #2a2110;
-  --color-blue: #93b4ff;
-  --color-blue-bg: #18233a;
-
-  /*
-   * 判定色：保留给数据，不用于界面。dataviz 校验器按卡片底 #1A1724（深色模式）六项全过（KitV2 02，2026-12-03）：
-   * 第二轮评审板上那组（青 · 琥珀 · 红 · 灰）亮度带与色度下限没过，重新取的这四个；爬虫是灰紫不是灰——纯灰过不了色度下限。
-   */
-  --color-verdict-clean: #26b596;
-  --color-verdict-suspect: #cc8e27;
-  --color-verdict-bot: #ec5a8c;
-  --color-verdict-crawler: #9a8bd6;
-
   /* 圆角阶梯：输入 10 · 按钮 12 · 卡片 16 · 弹窗 22 */
   --radius-input: 10px;
   --radius-btn: 12px;
   --radius-card: 16px;
   --radius-modal: 22px;
+}
+
+/*
+ * 颜色令牌 = Tailwind 的颜色名（bg-surface、text-muted…）→ 当前模式的原始变量 `--uv-*`（与设计稿部件里的 `var(--uv-<令牌>)` 同一套）。
+ *
+ * 为什么是 `@theme inline`：普通 `@theme` 会在 :root 上声明 `--color-x: var(--uv-x)`，而自定义属性里的 var() 在**声明它的元素**上
+ * 就被算死了，往下继承的是算好的颜色——局部改 `--uv-*`（下面的 `.theme-dark` 深色孤岛）就对 bg-* 类失效。inline 让类直接写
+ * `var(--uv-x)`，在哪个元素上用就在哪里取值。代价：手写 CSS 与任意值里要写 `var(--uv-x)`，别写 `var(--color-x)`（inline 下它可能不存在）。
+ */
+@theme inline {
+  /* 中性色：按用途命名（KitV2 01） */
+  --color-ground: var(--uv-ground);
+  --color-sunken: var(--uv-sunken);
+  --color-surface: var(--uv-surface);
+  --color-raised: var(--uv-raised);
+  --color-line: var(--uv-line);
+  --color-line2: var(--uv-line2);
+  --color-field: var(--uv-field);
+  --color-ink: var(--uv-ink);
+  --color-body: var(--uv-body);
+  --color-muted: var(--uv-muted);
+  --color-on-ink: var(--uv-on-ink);
+  --color-muted-on-ink: var(--uv-muted-on-ink);
+  --color-code: var(--uv-code);
+  --color-code-ink: var(--uv-code-ink);
+  --color-placeholder: var(--uv-placeholder);
+  --color-scrim: var(--uv-scrim);
+  /* 唯一主色与它的配套 */
+  --color-brand: var(--uv-brand);
+  --color-brand-h: var(--uv-brand-h);
+  --color-on-brand: var(--uv-on-brand);
+  --color-brand-text: var(--uv-brand-text);
+  --color-brand-text-h: var(--uv-brand-text-h);
+  --color-brand-bg: var(--uv-brand-bg);
+  --color-brand-soft: var(--uv-brand-soft);
+  /* 语义色 */
+  --color-red: var(--uv-red);
+  --color-red-bg: var(--uv-red-bg);
+  --color-red-line: var(--uv-red-line);
+  --color-amber: var(--uv-amber);
+  --color-amber-bg: var(--uv-amber-bg);
+  --color-blue: var(--uv-blue);
+  --color-blue-bg: var(--uv-blue-bg);
+  /* 判定色：保留给数据，不用于界面 */
+  --color-verdict-clean: var(--uv-verdict-clean);
+  --color-verdict-suspect: var(--uv-verdict-suspect);
+  --color-verdict-bot: var(--uv-verdict-bot);
+  --color-verdict-crawler: var(--uv-verdict-crawler);
+}
+
+/*
+ * 深色 · 配色 E「Violet night」（2026-12-03 产品负责人「配色选 E」）。是缺省：没有 data-theme 的页面（JS 关掉、启动脚本还没跑）就是它。
+ *
+ * `.theme-dark` 是「深色孤岛」：浅色页面里也要保持深色的块（代码块）挂它，里面的 muted、line、brand-text、amber… 全部回到深色值，
+ * 不用给代码块另起一套 code-muted / code-line 令牌。
+ */
+:root,
+.theme-dark {
+  color-scheme: dark;
+  /* 对比度都是对 ground 算的 */
+  --uv-ground: #100e17;
+  /* 控制台侧栏：比 ground 更深一档（设计稿 SidebarV2 的 #0B0A10） */
+  --uv-sunken: #0b0a10;
+  --uv-surface: #1a1724;
+  --uv-raised: #2e2a3b;
+  --uv-line: #2c2838;
+  --uv-line2: #221f2d;
+  --uv-field: #3d3850;
+  --uv-ink: #f3f1f8;
+  --uv-body: #c6c2d3;
+  --uv-muted: #a09cb0;
+  /* ink 底（确认按钮、图表提示）上的字，与 ground 同色（17.1:1） */
+  --uv-on-ink: #100e17;
+  /* 浅色浮层（图表提示）上的次要字（对 ink 6.0:1）。Kit 没列，按 v1 的用法在 E 的色相里取 */
+  --uv-muted-on-ink: #5e5970;
+  /* 代码块底与字（#0B0A10 底、#E9EAEC 字，16.4:1）。浅色模式不覆盖：代码块两种模式都是深色（设计稿 KitV2 01，2026-12-04） */
+  --uv-code: #0b0a10;
+  --uv-code-ink: #e9eaec;
+  /* 输入框占位字；占位字不是内容，WCAG 不要求 4.5:1 */
+  --uv-placeholder: #6e6980;
+  /* 弹窗遮罩 */
+  --uv-scrim: rgb(0 0 0 / 0.65);
+
+  /* 唯一主色：只当填充（主操作、进度条、通知），上面的字用 on-brand（4.8:1） */
+  --uv-brand: #7c4dff;
+  --uv-brand-h: #6a3bf0;
+  --uv-on-brand: #ffffff;
+  /* 主色当文字：链接、kicker、当前导航（7.1:1）；悬停更亮 */
+  --uv-brand-text: #a88bff;
+  --uv-brand-text-h: #bba3ff;
+  /* 主色浅底（头像、提示块）与它上面的字（9.2:1） */
+  --uv-brand-bg: #231a3d;
+  --uv-brand-soft: #c9b8ff;
+
+  /* 语义色：每个配一对浅底 / 深字 */
+  --uv-red: #f87171;
+  --uv-red-bg: #2a1420;
+  /* 描边小标签（ALWAYS BOT）的边：Kit 没列，取 red 与 surface 之间、E 的偏紫红 */
+  --uv-red-line: #5a2838;
+  --uv-amber: #f5c26b;
+  --uv-amber-bg: #2a2110;
+  --uv-blue: #93b4ff;
+  --uv-blue-bg: #18233a;
+
+  /*
+   * 判定色：dataviz 校验器按卡片底 #1A1724 六项全过（KitV2 02，2026-12-03）：第二轮评审板上那组（青 · 琥珀 · 红 · 灰）亮度带与
+   * 色度下限没过，重新取的这四个；爬虫是灰紫不是灰——纯灰过不了色度下限。
+   */
+  --uv-verdict-clean: #26b596;
+  --uv-verdict-suspect: #cc8e27;
+  --uv-verdict-bot: #ec5a8c;
+  --uv-verdict-crawler: #9a8bd6;
+}
+
+/*
+ * 浅色 ·「Violet day」（2026-12-04 产品负责人「还是 Violet 吧，但是把 light 模式加上」；值与设计稿 KitV2 01 第二列一致）。
+ * `data-theme` 由 `<head>` 里的启动脚本在首屏前写上（`ThemeDocument`），之后由 `ThemeStore` 维护；这里只列与深色不同的值。
+ * 对比度（WCAG 2）：ink / ground 16.9 · body / surface 11.3 · muted 5.5 / surface、5.1 / ground · brand-text 6.9 / ground ·
+ * 白字 / brand 5.9 · brand-soft / brand-bg 8.0 · on-ink / ink 16.9 · 状态字 / 自己的浅底 ≥ 4.5。
+ * 浮层照样反相：图表提示、ink 确认按钮在浅色下变成深底（ink #17141F）浅字。
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --uv-ground: #f7f6fb;
+  --uv-sunken: #f1eff6;
+  --uv-surface: #ffffff;
+  --uv-raised: #efedf5;
+  --uv-line: #e4e1ec;
+  --uv-line2: #ece9f2;
+  --uv-field: #cfcadb;
+  --uv-ink: #17141f;
+  --uv-body: #3c3849;
+  --uv-muted: #6b6679;
+  --uv-on-ink: #f7f6fb;
+  --uv-muted-on-ink: #b4afc2;
+  --uv-placeholder: #8e899b;
+  --uv-scrim: rgb(23 20 31 / 0.4);
+
+  --uv-brand: #6b3cf0;
+  --uv-brand-h: #5a2bdd;
+  --uv-brand-text: #5b30d6;
+  --uv-brand-text-h: #4a22b8;
+  --uv-brand-bg: #efe9ff;
+  --uv-brand-soft: #4a22b8;
+
+  --uv-red: #b42318;
+  --uv-red-bg: #fdecea;
+  --uv-red-line: #f2b8b5;
+  --uv-amber: #8a5a00;
+  --uv-amber-bg: #fff4dd;
+  --uv-blue: #1f4fd1;
+  --uv-blue-bg: #e8eeff;
+
+  /* 判定色：同色相、各降一档；dataviz 校验器按 #FFFFFF 六项全过（色弱下最近一对 ΔE 10.2，bot↔suspect） */
+  --uv-verdict-clean: #12957a;
+  --uv-verdict-suspect: #b7791a;
+  --uv-verdict-bot: #d6457a;
+  --uv-verdict-crawler: #7f6ccb;
 }
 
 @layer base {
@@ -81,7 +192,6 @@
    * 这条是全局的：路由切页时的回顶 / 滚动恢复必须保持瞬间，靠 router.tsx 的 scrollRestorationBehavior: 'instant' 压住。
    */
   html {
-    color-scheme: dark;
     @apply motion-safe:scroll-smooth;
   }
   body {
@@ -101,7 +211,7 @@
 
 /* 页面底纹：细点阵（Kit 视觉语言的一部分） */
 @utility bg-dot-grid {
-  background-image: radial-gradient(var(--color-line2) 1px, transparent 1px);
+  background-image: radial-gradient(var(--uv-line2) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -111,7 +221,7 @@
   100% { background-position: 200px 0; }
 }
 @utility skeleton {
-  background: linear-gradient(90deg, var(--color-line2) 0, var(--color-line) 50%, var(--color-line2) 100%);
+  background: linear-gradient(90deg, var(--uv-line2) 0, var(--uv-line) 50%, var(--uv-line2) 100%);
   background-size: 400px 100%;
   animation: uv-shine 1.2s linear infinite;
   border-radius: 8px;

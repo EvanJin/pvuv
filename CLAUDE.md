@@ -42,6 +42,11 @@
 - **深色、配色 E · Violet night**（2026-12-03 两轮评审后用户「配色选 E」）：底 `ground #100E17`（侧栏、代码块更深 `#0B0A10`）、卡片 `surface #1A1724`、细点阵纹理；
   **唯一主色**紫 `brand #7C4DFF`（悬停 `#6A3BF0`，上面的字 `onBrand #FFFFFF`）只给主操作；链接与小标题用 `brandText #A88BFF`；一屏一个主按钮。公开页同样是深色。
   其余令牌（`raised` `line` `field` `ink` `body` `muted` `brandBg` 与红 / 琥珀 / 蓝三组状态色）以 `KitV2` 为准。
+- **浅色 / 深色两种模式**（2026-12-04 用户「还是 Violet 吧，但是把 light 模式加上」，设计稿版本 `1796355353-ff74` 用户「可以」）：深色 = 配色 E 原样，
+  浅色「Violet day」只换令牌的值（底 `#F7F6FB`、卡片白、主色 `#6B3CF0`、链接 `#5B30D6`，全表见 `KitV2` 01 第二列）；判定色同色相各降一档。
+  默认跟随系统，页头与控制台顶条的 ThemeToggle（W2）可选 System / Light / Dark，记在浏览器 localStorage（`uvmeter-theme`），不进账号。
+  代码块两种模式都是深色。代码里：颜色类走 `@theme inline` → `--uv-*` 原始变量，浅色值在 `:root[data-theme='light']`；
+  手写 CSS / 任意值写 `var(--uv-x)` 不写 `var(--color-x)`；要在浅色页里保持深色的块挂 `theme-dark`；`<head>` 启动脚本与 `ThemeStore` 的约定都在 `core/theme/theme-document.ts`。
 - 浮层：图表提示、不可逆操作的确认按钮用 `ink #F3F1F8` 底 + 深色字；通知是顶部居中的紫色胶囊（白字，带 ✕，至少 6 秒，照 museify 2026-11-20 的规则）。
 - 控制台外壳照 museify：左侧栏 280px（Logo · + New site · All sites · 各站点，当前站点展开 Dashboard / Settings & code）+ 顶条（面包屑 · 账号与登出）。
 - 字体：Space Grotesk（标题）· Inter（正文）· JetBrains Mono（标签、ID、表头）。

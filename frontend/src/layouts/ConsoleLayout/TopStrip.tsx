@@ -1,10 +1,11 @@
 import { Link, useLocation, useNavigate, useParams } from '@tanstack/react-router';
 import { observer } from 'mobx-react';
 import { Fragment } from 'react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useStores } from '@/stores';
 
 /**
- * 顶条（设计稿 W0 Top strip）：左边是位置（All sites › 站点 › 页面），右边是账号（头像 · 邮箱 · Sign out）。
+ * 顶条（设计稿 W0 Top strip）：左边是位置（All sites › 站点 › 页面），右边是主题切换（W2，2026-12-04）与账号（头像 · 邮箱 · Sign out）。
  * museify 的顶条右边是余额与账号；本产品不收费，只留账号。
  */
 const TopStrip = observer(() => {
@@ -52,6 +53,7 @@ const TopStrip = observer(() => {
         })}
       </nav>
       <div className="flex flex-none items-center gap-3">
+        <ThemeToggle />
         {auth.user?.avatar_url ? (
           <img src={auth.user.avatar_url} alt="" referrerPolicy="no-referrer" className="size-8 rounded-full" />
         ) : (

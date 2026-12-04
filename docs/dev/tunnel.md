@@ -12,6 +12,9 @@
   地址固定，不像临时隧道（`trycloudflare.com`）每次重启都变、要重新登记；
 - 手机、别人的电脑打开开发站。
 
+现状：隧道 `uvmeter-dev`（`c4718a0d-05a6-4b46-9fb0-88849fd9b157`，2026-12-04 建），凭证 `~/.cloudflared/c4718a0d-….json`，
+配置 `~/.cloudflared/uvmeter-dev.yml`（内容同下面第 2 步）。换机器或重建时照下面做一遍。
+
 ## 一次性准备（会在 Cloudflare 账号里建东西，由用户执行）
 
 隧道建在 `~/.cloudflared/cert.pem` 所在的账号；2026-12-04 核对过，它与 uvmeter.ai 是同一个账号（`54b0cf72…`），不用重新登录。

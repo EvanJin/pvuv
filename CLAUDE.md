@@ -7,7 +7,8 @@
 
 - 选型与约束：`docs/adr/0001-rust-stack.md`
 - 结构：`crates/uvmeter-core`（边缘与源站共用，可编译到 wasm）· `crates/uvmeter-edge`（Cloudflare Worker，workers-rs）· `crates/uvmeter-infra`（与业务无关的基建：Cloudflare、Google、雪花 id、Waffo 协议；认识业务的封装留在 server）· `crates/uvmeter-server`（axum 源站，二进制 `uvmeter`；计费在 `modules/billing`，Waffo 准备步骤见 `DEPLOY.md` 4b）· `frontend/`（TanStack Start 控制台 + 落地页）· `packages/`（`@uvmeter/ioc`、`@uvmeter/http-client` 自 meme 仓移植；`@uvmeter/sdk` 是自研采集脚本 insight.js，由边缘 Worker 作静态资源托管，上报字段与 `uvmeter-core` 的 `IngestEvent` 一一对应）
-- 本地开发：`make up`（compose 全栈，见 `Makefile` 与 `docker/docker-compose.yml`）；门禁 `make lint`（clippy 含 wasm、ast-grep、biome、tsc）
+- 本地开发：`make up`（compose 全栈，见 `Makefile` 与 `docker/docker-compose.yml`）；门禁 `make lint`（clippy 含 wasm、ast-grep、biome、tsc）；
+  本地开发隧道 `make tunnel`（`https://dev.uvmeter.ai` → frontend，Waffo 测试回调走它；建法与坑见 `docs/dev/tunnel.md`）
 - 线上：backend → Railway，数据库 → Supabase（session 模式连接串），前端与边缘 → Cloudflare Workers。一次性准备、环境变量、发版顺序与回滚见 `DEPLOY.md`；
   发版照 meme：只在 `release/*` 分支上，`make release-backend VERSION=x.y.z` → `make deploy-edge` → `make deploy-frontend`
 - **正式发布由用户执行**（2026-12-03 照 meme 同步）：代理只做本地验证、按要求提交推送，并给出版本、提交、发布顺序与命令；不跑写线上的命令

@@ -20,6 +20,13 @@ export class SiteDomain {
   static readonly PROD_HOSTS: readonly string[] = ['uvmeter.ai', 'www.uvmeter.ai'];
 
   /**
+   * 非正式主机名上的 `robots.txt`：整站不让抓。`noindex` 只管不收、不管不抓；预览主机名由 `worker.ts` 给，
+   * 本地开发隧道（`dev.uvmeter.ai`）直连 Vite、不经过 Worker，由 `config/dev-server.ts` 给（照 meme 2026-12-01：
+   * 隧道原来拿到的是正式站那份，GSC 抓取统计里开发隧道占了约两成）。
+   */
+  static readonly ROBOTS_DISALLOW_ALL = 'User-agent: *\nDisallow: /\n';
+
+  /**
    * 公开页的 Markdown 版本（GEO：AI 答案引擎读 Markdown 比读版面可靠，llmstxt.org 的提案是「同一地址加 `.md`」）：
    * `/pricing` → `/pricing.md`；首页没有路径可接，用 {@link MARKDOWN_HOME}。由构建后一步写出，页面 `<head>` 用 `rel="alternate"` 指向它，
    * Worker 给它加指回 HTML 的 canonical 响应头。

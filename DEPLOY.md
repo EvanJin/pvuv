@@ -111,8 +111,9 @@ openssl rand -hex 32 | bunx wrangler@4 secret put IP_HASH_SECRET -c crates/uvmet
    ```bash
    docker exec uvmeter-dev-backend-1 ./target/debug/uvmeter waffo-catalog            # 只读：列出要建 / 要改的商品、分组、回调
    docker exec uvmeter-dev-backend-1 ./target/debug/uvmeter waffo-catalog --apply \
-     --webhook-url https://<本机隧道>/api/billing/webhooks/waffo                     # 建商品与分组、登记测试环境回调、写开发库的 t_prices
+     --webhook-url https://dev.uvmeter.ai/api/billing/webhooks/waffo                 # 建商品与分组、登记测试环境回调、写开发库的 t_prices
    ```
+   `dev.uvmeter.ai` 是本地开发隧道（`make tunnel`，建法见 `docs/dev/tunnel.md`），联调付款时要开着。
    测试环境的回调**不要**登记成 `api.uvmeter.ai`：正式 backend 只认正式环境的签名，测试事件到那里一律 401。
    重跑安全：按商品 metadata 里的 `price_code` 认商品，缺的才建；名称、描述或价格变了的改（Waffo 生成新版本，已有订阅留在原版本），
    改过的读回核对、都对上才写 `t_prices`。

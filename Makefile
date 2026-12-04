@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 .PHONY: help install typecheck lint build \
-        up up-d down rebuild restart logs ps refresh health psql seed consume dev-page \
+        up up-d down rebuild restart logs ps refresh health psql seed consume dev-page tunnel \
         release-backend backend-image deploy-frontend deploy-frontend-check deploy-edge deploy-edge-check \
         backend frontend db
 
@@ -26,6 +26,10 @@ DB_DATABASE ?= uvmeter
 # ⚠️ 与 docker/docker-compose.yml 的 services 一一对应，加服务要同步加在这里。
 DEV_SERVICES := backend frontend db
 SERVICE ?= $(filter $(DEV_SERVICES),$(MAKECMDGOALS))
+# 本地开发隧道 uvmeter-dev（2026-12-04）：隧道、凭证与配置都在本机 ~/.cloudflared/ 下，不在仓库里；见 docs/dev/tunnel.md。
+# 与 meme 的 memeremix-dev、threadmuse 的 museify-dev 各是一条，几个仓能同时开。
+TUNNEL_NAME ?= uvmeter-dev
+TUNNEL_CONFIG ?= $(HOME)/.cloudflared/uvmeter-dev.yml
 
 help: ## 显示可用命令
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -125,6 +129,18 @@ consume: ## 前台从开发队列消费（Ctrl-C 停止；队列 id 见 docker/.
 # 带 SPA 回退（不存在的路径返回 index.html）：在 /pricing 这类 pushState 出来的地址上刷新也不会 404，见脚本说明。
 dev-page: ## 起采集联调页 http://localhost:5394/?site=<站点ID>&edge=<开发版边缘地址>
 	python3 -I tools/dev/serve_playground.py --port 5394
+
+# ---- 本地开发隧道（Cloudflare Tunnel，照 meme）----
+# `https://dev.uvmeter.ai` → 本机 frontend（5393），`/api` 由 Vite 的 dev proxy 同源转给 backend，不给 backend 单独开入口。
+# 用途：Waffo 测试环境的回调要一个公网 https 地址；手机 / 别人的电脑打开开发站。建法见 docs/dev/tunnel.md。
+#
+# ⚠️ **`--config` 不能省，且要写在 `run` 前面。** 不带它时 cloudflared 读默认的 ~/.cloudflared/config.yml ——
+# 本机那份是 prow 的，里面的 `tunnel:` 会**盖过命令行给的隧道名**：进程照样起来、日志看着正常，实际是给 prow 的隧道
+# 多挂了一个副本，uvmeter-dev 一个连接都没有，访问回 Cloudflare 1033（meme / museify 2026-10-13 踩过）。
+# 前台运行，Ctrl-C 停止；compose 全栈要先起着（make up-d），隧道只转发、不负责起服务。
+tunnel: ## 起本地开发隧道 https://dev.uvmeter.ai → frontend（前台，Ctrl-C 停止）
+	@test -f $(TUNNEL_CONFIG) || { echo "找不到隧道配置 $(TUNNEL_CONFIG)，建法见 docs/dev/tunnel.md"; exit 1; }
+	cloudflared tunnel --config $(TUNNEL_CONFIG) run $(TUNNEL_NAME)
 
 # ---- 发布（照 meme：只在 release/* 分支上发版）----
 # 三样东西分开发，一次性准备工作与环境变量清单见 DEPLOY.md：

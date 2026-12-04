@@ -124,7 +124,7 @@ class CrawlerFiles {
   static async answer(request: Request, url: URL, env: Env): Promise<Response | null> {
     const production = HostPolicy.isProduction(url);
     if (url.pathname === '/robots.txt' && !production) {
-      return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response(SiteDomain.ROBOTS_DISALLOW_ALL, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
     const markdown = url.pathname.endsWith(SiteDomain.MARKDOWN_EXT);
     if ((CrawlerFiles.PROD_ONLY.has(url.pathname) || markdown) && !production) {

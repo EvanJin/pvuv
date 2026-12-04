@@ -19,7 +19,7 @@ import { PrerenderRoutes } from './scripts/prerender/routes';
  */
 export default defineConfig(({ command }) => ({
   resolve: { tsconfigPaths: true },
-  server: { proxy: DevServer.PROXY },
+  server: { proxy: DevServer.PROXY, allowedHosts: DevServer.ALLOWED_HOSTS },
   define: {
     'process.env.UVMETER_APP_GOOGLE_CLIENT_ID': JSON.stringify(process.env.UVMETER_APP_GOOGLE_CLIENT_ID ?? ''),
     'process.env.UVMETER_APP_INGEST_ORIGIN': JSON.stringify(process.env.UVMETER_APP_INGEST_ORIGIN ?? ''),
